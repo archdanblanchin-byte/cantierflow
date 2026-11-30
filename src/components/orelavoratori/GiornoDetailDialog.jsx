@@ -275,15 +275,38 @@ export default function GiornoDetailDialog({
                   </div>
                   {/* Spostamenti intermedi */}
                   {(trasferta.km_spostamenti ?? 0) > 0 && (
-                    <div className="flex items-center justify-between rounded-md bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 px-2.5 py-1.5">
-                      <div className="min-w-0">
-                        <p className="text-[9px] text-orange-700 dark:text-orange-300 uppercase">Spostamenti intermedi</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          {spostamenti.length} tratta/e
-                          {trasferta.minuti_spostamento ? ` · ${fmtOre(trasferta.minuti_spostamento / 60)}` : ""}
-                        </p>
+                    <div className="rounded-md bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 px-2.5 py-1.5">
+                      <div className="flex items-center justify-between">
+                        <div className="min-w-0">
+                          <p className="text-[9px] text-orange-700 dark:text-orange-300 uppercase">Spostamenti intermedi</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {spostamenti.length} tratta/e
+                            {trasferta.minuti_spostamento ? ` · ${fmtOre(trasferta.minuti_spostamento / 60)}` : ""}
+                          </p>
+                        </div>
+                        <span className="text-sm font-bold text-orange-700 dark:text-orange-300">{trasferta.km_spostamenti} km</span>
                       </div>
-                      <span className="text-sm font-bold text-orange-700 dark:text-orange-300">{trasferta.km_spostamenti} km</span>
+                      {(() => {
+                        const kmSpost = trasferta.km_spostamenti ?? 0;
+                        const kmRiconosciutiSpost = sopraOtto
+                          ? kmSpost
+                          : Math.max(0, kmSpost - (trasferta.km_deficit || 0));
+                        return (
+                          <div className="mt-1 pt-1 border-t border-orange-200 dark:border-orange-800/60 flex items-center justify-between">
+                            <p className="text-[10px] text-muted-foreground">
+                              Riconosciuti come trasferta
+                              {sopraOtto
+                                ? " (8h raggiunte)"
+                                : minutiMancanti > 0
+                                  ? ` (−${kmDeficit} km per ${minutiMancanti} min di deficit)`
+                                  : ""}
+                            </p>
+                            <span className={`text-[11px] font-bold ${sopraOtto ? "text-emerald-700 dark:text-emerald-300" : "text-orange-700 dark:text-orange-300"}`}>
+                              {kmRiconosciutiSpost} km
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
                   {/* Totale km */}
