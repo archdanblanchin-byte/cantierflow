@@ -195,7 +195,12 @@ export default function RiepilogoMensile({
                           <span className="text-[11px] font-bold">{siglaConOre(cella)}</span>
                         ) : (
                           <>
-                            <span className={`text-[10px] font-bold ${testoOre}`}>{fmtOreBreve(cella.ore) || "—"}</span>
+                            <span className={`text-[10px] font-bold ${testoOre}`}>{fmtOreBreve(cella.oreCantieri) || "—"}</span>
+                            {cella.oreSpostTot > 0 && (
+                              <span className="text-[8px] font-semibold text-orange-600 dark:text-orange-400 leading-none">
+                                +{fmtOreBreve(cella.oreSpostTot)} sp.
+                              </span>
+                            )}
                             {cella.straordinario > 0 && (
                               <span className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400">
                                 +{fmtOreBreve(cella.straordinario)}
