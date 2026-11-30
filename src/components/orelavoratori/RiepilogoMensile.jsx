@@ -215,7 +215,7 @@ export default function RiepilogoMensile({
                             {!cella.inSede && cfg && (
                               <span className="text-[8px] font-semibold opacity-80">
                                 {cfg.label}
-                                {cella.trasferta.km_totali ? ` ${cella.trasferta.km_totali}km` : ""}
+                                {cella.trasferta.km_riconosciuti != null ? ` ${cella.trasferta.km_riconosciuti}km` : ""}
                               </span>
                             )}
                             {cella.luoghi.length > 0 && (
