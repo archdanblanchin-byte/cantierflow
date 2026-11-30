@@ -44,7 +44,7 @@ function dataOraPerGiorno(giorno) {
 // giorno scelti (es. dal "+" nella riga del collaboratore).
 export default function TimbraturaAddDialog({
   open, cantieri = [], onOpenChange, onSave, prefillEmail = "", prefillData = null,
-  collaboratoreFisso, onSaveError,
+  prefillCantiereId = "", collaboratoreFisso, onSaveError,
 }) {
   const [userEmail, setUserEmail] = useState("");
   const [tipo, setTipo] = useState("ingresso");
@@ -60,11 +60,11 @@ export default function TimbraturaAddDialog({
     setUserEmail(prefillEmail || "");
     setTipo("ingresso");
     setDataOra(dataOraPerGiorno(prefillData));
-    setCantiereId("");
-    setPosizione("cantiere");
+    setCantiereId(prefillCantiereId || "");
+    setPosizione(prefillCantiereId ? "cantiere" : "cantiere");
     setLuogoLavoro("");
     setNota("");
-  }, [open]);
+  }, [open, prefillCantiereId]);
 
   const persone = usePersoneTimbratura(open && !collaboratoreFisso);
 

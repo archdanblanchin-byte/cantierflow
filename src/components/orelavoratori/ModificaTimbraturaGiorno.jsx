@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import TimbraturaEditDialog from "@/components/timbrature/TimbraturaEditDialog";
 import TimbraturaAddDialog from "@/components/timbrature/TimbraturaAddDialog";
 
-export default function ModificaTimbraturaGiorno({ timbratura, cantieri, giorno, collaboratore, onClose }) {
+export default function ModificaTimbraturaGiorno({ timbratura, cantieri, giorno, collaboratore, prefillCantiereId, onClose }) {
   const queryClient = useQueryClient();
 
   async function salva(payload) {
@@ -41,5 +41,5 @@ export default function ModificaTimbraturaGiorno({ timbratura, cantieri, giorno,
   };
   return timbratura
     ? <TimbraturaEditDialog {...props} timbratura={timbratura} />
-    : <TimbraturaAddDialog {...props} prefillData={giorno} collaboratoreFisso={collaboratore} />;
+    : <TimbraturaAddDialog {...props} prefillData={giorno} prefillCantiereId={prefillCantiereId} collaboratoreFisso={collaboratore} />;
 }

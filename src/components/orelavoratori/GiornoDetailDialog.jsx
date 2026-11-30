@@ -1,9 +1,17 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { startOfDay, addDays } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Navigation, Route, Clock, Truck, AlertTriangle, Home, Warehouse, CalendarDays, NotebookPen } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
+import { base44 } from "@/api/base44Client";
+import { MapPin, Navigation, Route, Clock, Truck, AlertTriangle, Home, Warehouse, CalendarDays, NotebookPen, Plus, Trash2, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { TRASFERTA_CONFIG, STEP_CONFIG, fmtOre } from "@/lib/timbratureUtils";
@@ -30,6 +38,35 @@ export default function GiornoDetailDialog({
   const [mostraTimbrature, setMostraTimbrature] = useState(false);
   const [timbroDaModificare, setTimbroDaModificare] = useState(null);
   const [aggiungiTimbro, setAggiungiTimbro] = useState(false);
+  const [timbroDaAggiungere, setTimbroDaAggiungere] = useState(null);
+  const [timbroDaEliminare, setTimbroDaEliminare] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  async function confermaEliminazione() {
+    if (!timbroDaEliminare) return;
+    setEliminando(true);
+    try {
+      await base44.entities.Timbratura.delete(timbroDaEliminare.id);
+      const giorno = startOfDay(new Date(timbroDaEliminare.data_ora)).toISOString();
+      await Promise.all([
+        ...["timbrature-mese", "storico-timbrature", "timbrature-giornata", "timbrature-giornaliere"]
+          .map(key => queryClient.invalidateQueries({ queryKey: [key] })),
+        queryClient.invalidateQueries({ queryKey: ["rapportini-all"] }),
+        queryClient.invalidateQueries({ queryKey: ["rapportini"] }),
+        base44.functions.invoke("sync_rapportini_giornata", {
+          inizio: giorno, fine: addDays(new Date(giorno), 1).toISOString(),
+        }).catch(() => {}),
+      ]);
+      toast({ title: "Timbratura eliminata" });
+      setTimbroDaEliminare(null);
+    } catch (e) {
+      toast({ title: "Impossibile eliminare la timbratura", description: "Riprova.", variant: "destructive" });
+    } finally {
+      setEliminando(false);
+    }
+  }
   const timbratureOrd = (timbrature || [])
     .slice()
     .sort((a, b) => new Date(a.data_ora) - new Date(b.data_ora));
@@ -382,10 +419,22 @@ export default function GiornoDetailDialog({
                         </span>
                       )}
                       {cantieriPerModifica && (
-                        <Button size="sm" variant="outline" onClick={() => setTimbroDaModificare(t)}
-                          aria-label={`Modifica ${cfgT.label || t.tipo_evento} delle ${format(new Date(t.data_ora), "HH:mm")}`}>
-                          Modifica
-                        </Button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-primary"
+                            onClick={() => setTimbroDaAggiungere(t)}
+                            aria-label={`Aggiungi timbratura correlata alle ${format(new Date(t.data_ora), "HH:mm")}`}>
+                            <Plus className="w-4 h-4" />
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setTimbroDaModificare(t)}
+                            aria-label={`Modifica ${cfgT.label || t.tipo_evento} delle ${format(new Date(t.data_ora), "HH:mm")}`}>
+                            Modifica
+                          </Button>
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive"
+                            onClick={() => setTimbroDaEliminare(t)}
+                            aria-label={`Elimina ${cfgT.label || t.tipo_evento} delle ${format(new Date(t.data_ora), "HH:mm")}`}>
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       )}
                     </div>
                   );
@@ -409,6 +458,36 @@ export default function GiornoDetailDialog({
           <ModificaTimbraturaGiorno timbratura={timbroDaModificare} cantieri={cantieriPerModifica}
             onClose={() => setTimbroDaModificare(null)} />
         )}
+        {cantieriPerModifica && timbroDaAggiungere && (
+          <ModificaTimbraturaGiorno cantieri={cantieriPerModifica}
+            giorno={format(new Date(timbroDaAggiungere.data_ora), "yyyy-MM-dd")}
+            prefillCantiereId={timbroDaAggiungere.cantiere_id || ""}
+            collaboratore={collaboratoreEmail ? { email: collaboratoreEmail, nome: collaboratoreNome } : undefined}
+            onClose={() => setTimbroDaAggiungere(null)} />
+        )}
+        <AlertDialog open={!!timbroDaEliminare} onOpenChange={(v) => !v && setTimbroDaEliminare(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Eliminare la timbratura?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {timbroDaEliminare && (
+                  <>Verrà rimossa definitivamente la timbratura di tipo{" "}
+                  <strong>{(STEP_CONFIG[timbroDaEliminare.tipo_evento] || {}).label || timbroDaEliminare.tipo_evento}</strong>{" "}
+                  alle {format(new Date(timbroDaEliminare.data_ora), "HH:mm", { locale: it })}
+                  {timbroDaEliminare.cantiere_nome ? ` · ${timbroDaEliminare.cantiere_nome}` : ""}.
+                  I rapportini della giornata verranno ricalcolati.</>
+                )}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={eliminando}>Annulla</AlertDialogCancel>
+              <AlertDialogAction onClick={confermaEliminazione} disabled={eliminando}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                {eliminando ? <><Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> Elimino…</> : "Elimina"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogContent>
     </Dialog>
   );
