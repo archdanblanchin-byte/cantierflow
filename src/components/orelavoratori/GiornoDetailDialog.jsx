@@ -95,16 +95,16 @@ export default function GiornoDetailDialog({
           <p className="text-xs text-muted-foreground -mt-1">{collaboratoreNome}</p>
         </DialogHeader>
 
-        {/* Totale giornata */}
-        <Card className="p-3 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Totale giornata</p>
-            <p className="text-xl font-bold text-primary">{fmtOre(oreTotali)}</p>
-          </div>
-          <div className="text-right text-[11px] text-muted-foreground space-y-0.5">
-            <p>Lavorazione: <span className="font-semibold text-foreground">{fmtOre(oreCantieri)}</span></p>
-            <p>Spostamenti: <span className="font-semibold text-foreground">{fmtOre(oreSpostamenti)}</span></p>
-          </div>
+        {/* Ore lavorative e spostamenti (separati: gli spostamenti diventano trasferta a 8h raggiunte) */}
+        <Card className="p-3 space-y-1">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Lavorazione</p>
+          <p className="text-xl font-bold text-primary leading-none">{fmtOre(oreCantieri)}</p>
+          {oreSpostamenti > 0 && (
+            <p className="text-[11px] text-muted-foreground">
+              Spostamenti: <span className="font-semibold text-orange-600 dark:text-orange-400">{fmtOre(oreSpostamenti)}</span>
+              <span className="text-muted-foreground"> (diventano trasferta a 8h lavorative raggiunte)</span>
+            </p>
+          )}
         </Card>
 
         {/* Permesso / ferie dal calendario Google */}
