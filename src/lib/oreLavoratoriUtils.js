@@ -1,6 +1,21 @@
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
-import { arrotondaOre, distanzaKmStrada, getCapannone, timbroInSede, coordinateTrasferta } from "@/lib/timbratureUtils";
+import { arrotondaOre, distanzaKmStrada, distanzaM, getCapannone, timbroInSede, coordinateTrasferta, RAGGIO_CAPANNONE_M } from "@/lib/timbratureUtils";
+
+// Un ingresso è "in sede" se il timbro è in sede (confermato o GPS entro il
+// raggio) OPPURE se il cantiere stesso si trova nella sede: senza questo
+// controllo, un timbro al CAPANNONE senza GPS verrebbe scambiato per un
+// cantiere lontano e il ritorno risulterebbe 0 km.
+function ingressoInSede(t, capannone, cantieri) {
+  if (timbroInSede(t, capannone)) return true;
+  if (t?.cantiere_id && capannone) {
+    const c = cantieri.find((c) => c.id === t.cantiere_id);
+    if (c?.latitudine != null && c?.longitudine != null) {
+      return distanzaM(c.latitudine, c.longitudine, capannone.lat, capannone.lon) <= RAGGIO_CAPANNONE_M;
+    }
+  }
+  return false;
+}
 
 // Ore di lavoro previste nella giornata e conversione tempo/trasferta:
 // 1 minuto di lavoro mancante = 1 km di trasferta non riconosciuta.
@@ -84,8 +99,8 @@ export function calcolaKmSpostamenti(tims, cantieri, capannone) {
     if (prev.cantiere_id === curr.cantiere_id) continue;
     // Salta le tratte che partono o arrivano in sede: sono andata/ritorno, non
     // spostamenti intermedi, per evitare doppio conteggio con il ritorno.
-    if (capannone && timbroInSede(prev, capannone)) continue;
-    if (capannone && timbroInSede(curr, capannone)) continue;
+    if (capannone && ingressoInSede(prev, capannone, cantieri)) continue;
+    if (capannone && ingressoInSede(curr, capannone, cantieri)) continue;
     const cPrev = cantieri.find((c) => c.id === prev.cantiere_id);
     const cCurr = cantieri.find((c) => c.id === curr.cantiere_id);
     const coordPrev = coordinateTrasferta(prev, cPrev);
@@ -124,7 +139,7 @@ export function calcolaTrasfertaGiorno(timbratureGiorno, cantieri, config) {
   // rientra al capannone, la tratta si misura dal/al cantiere effettivamente
   // visitato, non dalla sede (che avrebbe km = 0).
   const ingressiConCantiere = ingressi.filter((t) => t.cantiere_id);
-  const ingressiNonSede = ingressiConCantiere.filter((t) => !timbroInSede(t, capannone));
+  const ingressiNonSede = ingressiConCantiere.filter((t) => !ingressoInSede(t, capannone, cantieri));
   const primoNonSede = ingressiNonSede[0];
   const ultimoNonSede = ingressiNonSede[ingressiNonSede.length - 1];
 
