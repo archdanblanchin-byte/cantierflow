@@ -24,10 +24,12 @@ export default function GiornoDetailDialog({
   correzioneTrasferta,
   timbrature = [],
   cantieriPerModifica,
+  collaboratoreEmail,
   notaGiornata = null,
 }) {
   const [mostraTimbrature, setMostraTimbrature] = useState(false);
   const [timbroDaModificare, setTimbroDaModificare] = useState(null);
+  const [aggiungiTimbro, setAggiungiTimbro] = useState(false);
   const timbratureOrd = (timbrature || [])
     .slice()
     .sort((a, b) => new Date(a.data_ora) - new Date(b.data_ora));
@@ -341,6 +343,12 @@ export default function GiornoDetailDialog({
           <p className="text-center text-sm text-muted-foreground py-6">Nessun dato per questa giornata</p>
         )}
 
+        {cantieriPerModifica && data && (
+          <Button type="button" variant="outline" className="w-full" onClick={() => setAggiungiTimbro(true)}>
+            Aggiungi timbratura
+          </Button>
+        )}
+
         {/* Timbrature della giornata */}
         {timbratureOrd.length > 0 && (
           <div className="space-y-2">
@@ -391,6 +399,11 @@ export default function GiornoDetailDialog({
           <Button variant="outline" className="w-full" onClick={onApriCalendario}>
             <CalendarDays className="w-4 h-4 mr-1.5" /> Apri nel calendario di {collaboratoreNome}
           </Button>
+        )}
+        {cantieriPerModifica && aggiungiTimbro && data && (
+          <ModificaTimbraturaGiorno cantieri={cantieriPerModifica} giorno={format(data, "yyyy-MM-dd")}
+            collaboratore={collaboratoreEmail ? { email: collaboratoreEmail, nome: collaboratoreNome } : undefined}
+            onClose={() => setAggiungiTimbro(false)} />
         )}
         {cantieriPerModifica && timbroDaModificare && (
           <ModificaTimbraturaGiorno timbratura={timbroDaModificare} cantieri={cantieriPerModifica}

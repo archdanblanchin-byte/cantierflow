@@ -44,6 +44,7 @@ function dataOraPerGiorno(giorno) {
 // giorno scelti (es. dal "+" nella riga del collaboratore).
 export default function TimbraturaAddDialog({
   open, cantieri = [], onOpenChange, onSave, prefillEmail = "", prefillData = null,
+  collaboratoreFisso, onSaveError,
 }) {
   const [userEmail, setUserEmail] = useState("");
   const [tipo, setTipo] = useState("ingresso");
@@ -65,12 +66,12 @@ export default function TimbraturaAddDialog({
     setNota("");
   }, [open]);
 
-  const persone = usePersoneTimbratura(open);
+  const persone = usePersoneTimbratura(open && !collaboratoreFisso);
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      const persona = persone.find((p) => p.email === userEmail);
+      const persona = collaboratoreFisso || persone.find((p) => p.email === userEmail);
       const cantiere = cantieri.find((c) => c.id === cantiereId);
       const inSede = posizione === "sede";
       const luogo = inSede ? "" : luogoLavoro.trim();
@@ -89,6 +90,9 @@ export default function TimbraturaAddDialog({
         nota: nota.trim() || null,
       });
       onOpenChange(false);
+    } catch (error) {
+      if (!onSaveError) throw error;
+      onSaveError(error);
     } finally {
       setSaving(false);
     }
@@ -107,16 +111,14 @@ export default function TimbraturaAddDialog({
         <div className="space-y-3 py-2">
           <div className="space-y-1.5">
             <Label>Collaboratore</Label>
-            <select
-              value={userEmail}
-              onChange={(e) => setUserEmail(e.target.value)}
-              className={selectClass}
-            >
-              <option value="">Seleziona collaboratore...</option>
-              {persone.map((p) => (
-                <option key={p.email} value={p.email}>{p.nome}</option>
-              ))}
-            </select>
+            {collaboratoreFisso ? (
+              <p className="text-sm font-medium">{collaboratoreFisso.nome || collaboratoreFisso.email}</p>
+            ) : (
+              <select value={userEmail} onChange={(e) => setUserEmail(e.target.value)} className={selectClass}>
+                <option value="">Seleziona collaboratore...</option>
+                {persone.map((p) => <option key={p.email} value={p.email}>{p.nome}</option>)}
+              </select>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -210,7 +212,7 @@ export default function TimbraturaAddDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
             Annulla
           </Button>
-          <Button onClick={handleSave} disabled={saving || !userEmail || !dataOra}>
+          <Button onClick={handleSave} disabled={saving || (!collaboratoreFisso && !userEmail) || !dataOra}>
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Aggiungi
           </Button>

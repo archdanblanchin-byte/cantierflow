@@ -186,7 +186,11 @@ export default function RiepilogoMensile({
                     >
                       <div className="w-12 h-10 flex flex-col items-center justify-center leading-tight">
                         {vuota ? (
-                          <span className="text-[10px] text-muted-foreground/60">/</span>
+                          modificaTimbrature ? (
+                            <button type="button" className="h-full w-full text-xs text-muted-foreground hover:bg-accent"
+                              aria-label={`Apri ${format(d, "dd/MM/yyyy")} per aggiungere una timbratura a ${r.collaboratore.nome}`}
+                              onClick={() => onGiornoClick(r.collaboratore, key)}>+</button>
+                          ) : <span className="text-[10px] text-muted-foreground/60">/</span>
                         ) : !haLavoro ? (
                           <span className="text-[11px] font-bold">{siglaConOre(cella)}</span>
                         ) : (

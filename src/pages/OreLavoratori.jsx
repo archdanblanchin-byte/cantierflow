@@ -502,6 +502,7 @@ export default function OreLavoratori() {
           collaboratoreNome={selectedCollab?.nome || ""}
           onApriCalendario={() => setVista("elenco")}
           cantieriPerModifica={me?.role === "admin" ? cantieri : undefined}
+          collaboratoreEmail={selectedCollab?.user_email}
           permesso={giornoPermesso}
           correzioneTrasferta={correzioneTrasferta}
           timbrature={giornoKey ? timbGiornoMap[giornoKey] || [] : []}
