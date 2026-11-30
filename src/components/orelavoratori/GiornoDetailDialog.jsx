@@ -224,14 +224,14 @@ export default function GiornoDetailDialog({
                     <div className="min-w-0">
                       <p className="text-[9px] text-muted-foreground uppercase">Ritorno</p>
                       <p className="text-[11px] font-medium truncate">
-                        {trasferta.rientro_in_sede
+                        {trasferta.rientro_in_sede && (trasferta.km_ritorno ?? 0) === 0
                           ? <span className="text-slate-500">in sede</span>
                           : `${trasferta.ultimo_cantiere_nome || "—"} →`}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-sm font-bold">{trasferta.km_ritorno ?? 0} km</span>
-                      {trasferta.rientro_in_sede && (
+                      {trasferta.rientro_in_sede && (trasferta.km_ritorno ?? 0) === 0 && (
                         <Badge variant="outline" className="text-[9px] bg-slate-100 text-slate-600 border-slate-300">sede</Badge>
                       )}
                     </div>
@@ -276,20 +276,20 @@ export default function GiornoDetailDialog({
                   )}
                   {/* Spiegazione regola delle 8 ore */}
                   {sopraOtto
-                    ? (minutiMancanti === 0 && (trasferta.km_spostamenti ?? 0) > 0 && (
+                    ? ((trasferta.km_spostamenti ?? 0) > 0 || (trasferta.km_ritorno ?? 0) > 0) && (
                       <div className="rounded-md bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1.5">
                         <p className="text-[10px] text-emerald-800 dark:text-emerald-200 font-medium">
-                          Oltre le 8 ore di cantiere: ore e km degli spostamenti, andata e ritorno restano invariati e concorrono tutti alla trasferta.
+                          8 ore giornaliere raggiunte: il tempo di spostamento è interamente riconosciuto come trasferta (andata, ritorno e spostamenti intermedi).
                         </p>
                       </div>
-                    ))
+                    )
                     : minutiMancanti > 0 && (
                       <div className="rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-2.5 py-1.5 space-y-1">
                         <p className="text-[10px] text-amber-800 dark:text-amber-200 font-medium">
-                          Mancano <strong>{minutiMancanti} min</strong> alle 8 ore di cantiere.
+                          Mancano <strong>{minutiMancanti} min</strong> alle 8 ore giornaliere.
                         </p>
                         <p className="text-[10px] text-amber-700 dark:text-amber-300">
-                          <strong>−{kmDeficit} km</strong> e <strong>{minutiMancanti} min</strong> sono stati tolti dagli spostamenti e aggiunti alle lavorazioni, divisi tra i {nCantieri} cantieri della giornata.
+                          <strong>{minutiMancanti} min</strong> di spostamento sono stati riclassificati come lavoro per colmare il deficit; il resto resta trasferta. La trasferta riconosciuta è ridotta di <strong>−{kmDeficit} km</strong> (1 min = 1 km).
                         </p>
                       </div>
                     )}

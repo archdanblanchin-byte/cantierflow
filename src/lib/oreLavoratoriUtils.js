@@ -63,15 +63,17 @@ export function oreGiornoDaTimbrature(timbratureGiorno) {
     oreSpostTot: calc.totSpostamento,
     oreTotali: calc.totGiornaliero,
     perCantiere,
+    deficitMs: calc.deficitMs,
   };
 }
 
 /**
  * Km degli spostamenti intermedi tra cantieri: somma delle distanze tra cantieri
- * consecutivi visitati nella giornata (esclusa l'andata dal capannone e il ritorno
- * al capannone, che sono tratte separate).
+ * consecutivi visitati nella giornata. Esclude l'andata (sede → primo cantiere)
+ * e il ritorno (ultimo cantiere → sede), che sono tratte separate calcolate in
+ * calcolaTrasfertaGiorno.
  */
-export function calcolaKmSpostamenti(tims, cantieri) {
+export function calcolaKmSpostamenti(tims, cantieri, capannone) {
   const ingressi = (tims || [])
     .filter((t) => t.tipo_evento === "ingresso" && t.cantiere_id)
     .sort((a, b) => new Date(a.data_ora) - new Date(b.data_ora));
@@ -80,6 +82,10 @@ export function calcolaKmSpostamenti(tims, cantieri) {
     const prev = ingressi[i - 1];
     const curr = ingressi[i];
     if (prev.cantiere_id === curr.cantiere_id) continue;
+    // Salta le tratte che partono o arrivano in sede: sono andata/ritorno, non
+    // spostamenti intermedi, per evitare doppio conteggio con il ritorno.
+    if (capannone && timbroInSede(prev, capannone)) continue;
+    if (capannone && timbroInSede(curr, capannone)) continue;
     const cPrev = cantieri.find((c) => c.id === prev.cantiere_id);
     const cCurr = cantieri.find((c) => c.id === curr.cantiere_id);
     const coordPrev = coordinateTrasferta(prev, cPrev);
@@ -111,45 +117,53 @@ export function calcolaTrasfertaGiorno(timbratureGiorno, cantieri, config) {
   if (ingressi.length === 0) return null;
 
   const primo = ingressi[0];
-  const ultimoIngresso = ingressi[ingressi.length - 1];
   const ultimoTimbro = tims[tims.length - 1];
   const capannone = getCapannone(config);
-  const primoCantiere = cantieri.find((c) => c.id === primo.cantiere_id);
-  const ultimoCantiere = cantieri.find((c) => c.id === ultimoIngresso.cantiere_id);
 
-  // La trasferta segue la posizione, non solo il cantiere: se il timbro di ingresso
-  // (o l'ultimo timbro della giornata) è in sede, quella tratta vale 0 km e non
-  // genera trasferta anche se il cantiere è lontano. Se invece l'operatore ha
-  // confermato di lavorare per il cantiere in un altro posto, la tratta si misura
-  // dalla posizione GPS timbrata e non dalle coordinate del cantiere.
+  // Per andata e ritorno si usano i cantieri NON in sede: se l'operatore parte o
+  // rientra al capannone, la tratta si misura dal/al cantiere effettivamente
+  // visitato, non dalla sede (che avrebbe km = 0).
+  const ingressiConCantiere = ingressi.filter((t) => t.cantiere_id);
+  const ingressiNonSede = ingressiConCantiere.filter((t) => !timbroInSede(t, capannone));
+  const primoNonSede = ingressiNonSede[0];
+  const ultimoNonSede = ingressiNonSede[ingressiNonSede.length - 1];
+
   const partenzaDaSede = timbroInSede(primo, capannone);
   const rientroInSede = timbroInSede(ultimoTimbro, capannone);
 
-  const coordAndata = partenzaDaSede ? null : coordinateTrasferta(primo, primoCantiere);
-  const coordRitorno = rientroInSede ? null : coordinateTrasferta(ultimoTimbro, ultimoCantiere);
+  const primoCantiere = primoNonSede
+    ? cantieri.find((c) => c.id === primoNonSede.cantiere_id)
+    : cantieri.find((c) => c.id === primo.cantiere_id);
+  const ultimoCantiere = ultimoNonSede
+    ? cantieri.find((c) => c.id === ultimoNonSede.cantiere_id)
+    : null;
 
-  const kmAndata = partenzaDaSede ? 0
+  const coordAndata = !primoNonSede ? null : coordinateTrasferta(primoNonSede, primoCantiere);
+  const coordRitorno = !ultimoNonSede ? null : coordinateTrasferta(ultimoNonSede, ultimoCantiere);
+
+  const kmAndata = !primoNonSede ? 0
     : coordAndata
       ? distanzaKmStrada(capannone.lat, capannone.lon, coordAndata.lat, coordAndata.lon)
       : null;
-  const kmRitorno = rientroInSede ? 0
+  const kmRitorno = !ultimoNonSede ? 0
     : coordRitorno
       ? distanzaKmStrada(coordRitorno.lat, coordRitorno.lon, capannone.lat, capannone.lon)
       : null;
   if (kmAndata == null && kmRitorno == null) return null;
 
-  const nessunaTrasfertaSede = kmAndata === 0 && kmRitorno === 0;
+  // L'operatore non ha mai lasciato la sede: nessuna trasferta.
+  const nessunaTrasfertaSede = !primoNonSede && !ultimoNonSede;
 
-  // Km degli spostamenti intermedi: sempre sommati alla trasferta (nuova logica).
-  const kmSpostamenti = calcolaKmSpostamenti(tims, cantieri);
+  // Km degli spostamenti intermedi (escluse andata/ritorno dalla sede).
+  const kmSpostamenti = calcolaKmSpostamenti(tims, cantieri, capannone);
 
-  // Soglia delle 8 ore di LAVORO IN CANTIERE (esclusi gli spostamenti):
-  // il deficit (minuti mancanti alle 8h) diventa km tolti dalla trasferta.
+  // Soglia delle 8 ore sul TEMPO NETTO timbrato (lavorazione + spostamenti,
+  // pause escluse): il deficit (minuti mancanti alle 8h) diventa km tolti
+  // dalla trasferta (1 min = 1 km). Sopra le 8h il deficit è 0.
   const classif = classificaSpostamentiGiornata(tims);
-  const minutiLavoroCantiere = Math.round((classif?.totLavorazione || 0) * 60);
-  const minutiMancanti = Math.max(0, ORE_LAVORO_GIORNO * 60 - minutiLavoroCantiere);
-  const sopraOtto = minutiLavoroCantiere >= ORE_LAVORO_GIORNO * 60;
-  // Ore di spostamento totali della giornata (per display e spiegazione).
+  const minutiNetti = Math.round((classif?.nettoMs ?? 0) / 60000);
+  const minutiMancanti = Math.max(0, ORE_LAVORO_GIORNO * 60 - minutiNetti);
+  const sopraOtto = minutiNetti >= ORE_LAVORO_GIORNO * 60;
   const minutiSpostamento = Math.round((classif?.totSpostamento || 0) * 60);
 
   const valori = calcolaValoriTrasferta({
@@ -172,8 +186,8 @@ export function calcolaTrasfertaGiorno(timbratureGiorno, cantieri, config) {
     nessuna_trasferta: nessunaTrasferta,
     sopra_otto: sopraOtto,
     n_cantieri: new Set(ingressi.map((t) => t.cantiere_id).filter(Boolean)).size,
-    primo_cantiere_nome: primo.cantiere_nome || primoCantiere?.nome || null,
-    ultimo_cantiere_nome: ultimoIngresso.cantiere_nome || ultimoCantiere?.nome || null,
+    primo_cantiere_nome: primoNonSede?.cantiere_nome || primoCantiere?.nome || null,
+    ultimo_cantiere_nome: ultimoNonSede?.cantiere_nome || ultimoCantiere?.nome || null,
     mezzo_proprio: tims.some((t) => t.mezzo_proprio),
   };
 }

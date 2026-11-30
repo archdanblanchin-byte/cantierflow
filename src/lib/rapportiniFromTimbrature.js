@@ -191,22 +191,32 @@ export function calcolaOrePerCantiere(timbrature) {
 const ORE_LAVORO_GIORNO = 8;
 
 // Regola delle 8 ore: classifica gli spostamenti della giornata.
-// Oltre le 8h di lavoro in cantiere, gli spostamenti intermedi sono interamente
-// trasferta: i km si sommano alla trasferta e i minuti sono esclusi dalle ore
-// lavorate. Fino a 8h, gli spostamenti restano lavoro (non generano trasferta).
+// La base per le 8 ore è il TEMPO NETTO timbrato (totale timbrato − pausa pranzo)
+// = lavorazione + spostamenti. Se il netto raggiunge le 8h, tutti gli
+// spostamenti sono trasferta (km sommati, tempo escluso dalle ore lavorate).
+// Sotto le 8h, solo la quota di spostamento necessaria a colmare il deficit
+// diventa lavoro (fino al fabbisogno); il resto resta trasferta. Il deficit
+// in minuti si converte in km tolti dalla trasferta (1 min = 1 km).
 export function classificaSpostamentiGiornata(timbrature) {
   const perCantiere = calcolaOrePerCantiere(timbrature);
   const lavoroMs = perCantiere.reduce((s, c) => s + c.ore_ms, 0);
   const spostamentoMs = perCantiere.reduce((s, c) => s + c.spostamento_ms, 0);
   const totLavorazione = perCantiere.reduce((s, c) => s + c.ore, 0);
   const totSpostamento = spostamentoMs / 3600000;
-  const oltreOtto = lavoroMs > ORE_LAVORO_GIORNO * 3600000;
-  const totaleMs = lavoroMs + (oltreOtto ? 0 : spostamentoMs);
-  const totGiornaliero = totaleMs === lavoroMs ? totLavorazione
-    : perCantiere.some((c) => c.inCorso) ? totaleMs / 3600000 : arrotondaMinutiSu(totaleMs);
-  const oreSpostamentoLavorative = oltreOtto ? 0 : totSpostamento;
-  const oreSpostamentoTrasferta = oltreOtto ? totSpostamento : 0;
-  const spostamentoTipo = totSpostamento > 0 && oltreOtto ? "trasferta" : "lavorative";
+  const nettoMs = lavoroMs + spostamentoMs;
+  const sogliaMs = ORE_LAVORO_GIORNO * 3600000;
+  const oltreOtto = nettoMs >= sogliaMs;
+  const deficitMs = Math.max(0, sogliaMs - nettoMs);
+  const spostamentoLavoroMs = Math.min(spostamentoMs, deficitMs);
+  const spostamentoTrasfertaMs = Math.max(0, spostamentoMs - spostamentoLavoroMs);
+  const oreSpostamentoLavorative = spostamentoLavoroMs / 3600000;
+  const oreSpostamentoTrasferta = spostamentoTrasfertaMs / 3600000;
+  const totGiornaliero = perCantiere.some((c) => c.inCorso)
+    ? nettoMs / 3600000
+    : arrotondaMinutiSu(nettoMs);
+  const spostamentoTipo = totSpostamento > 0
+    ? (oltreOtto || spostamentoTrasfertaMs > 0 ? "trasferta" : "lavorative")
+    : null;
   return {
     totLavorazione,
     totSpostamento,
@@ -215,6 +225,8 @@ export function classificaSpostamentiGiornata(timbrature) {
     spostamentoTipo,
     totGiornaliero,
     perCantiere,
+    nettoMs,
+    deficitMs,
   };
 }
 
