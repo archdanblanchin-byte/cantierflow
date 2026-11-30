@@ -11,7 +11,7 @@ import BottomNav from "@/components/BottomNav";
 import { format, startOfMonth, endOfMonth, addMonths } from "date-fns";
 import { it } from "date-fns/locale";
 import { fmtOre, arrotondaOre } from "@/lib/timbratureUtils";
-import { buildDettaglioGiorno, calcolaTrasfertaGiorno, oreGiornoDaTimbrature } from "@/lib/oreLavoratoriUtils";
+import { buildDettaglioGiorno, calcolaTrasfertaGiorno, oreGiornoDaTimbrature, oreStoricheRapportino } from "@/lib/oreLavoratoriUtils";
 import { risolviTrasfertaGiorno } from "@/lib/trasfertaValori";
 import CalendarioMese from "@/components/orelavoratori/CalendarioMese";
 import GiornoDetailDialog from "@/components/orelavoratori/GiornoDetailDialog";
@@ -166,7 +166,7 @@ export default function OreLavoratori() {
         if (!map[key]) map[key] = [];
         map[key].push({
           cantiere: r.cantiere_nome,
-          ore: c.ore_lavorate || 0,
+          ore: oreStoricheRapportino(c),
           stato: r.stato,
           rapportino_id: r.id,
           note_imprevisti: c.note_imprevisti || "",
@@ -186,7 +186,7 @@ export default function OreLavoratori() {
     });
     return map;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timbrature, selectedCollab, email, mese]);
+  }, [timbrature, selectedCollab, email, mese, me]);
 
   // Trasferte confermate dal DB per giorno del collaboratore (match email O nome)
   const trasferteMap = useMemo(() => {

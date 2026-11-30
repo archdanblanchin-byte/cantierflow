@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -33,6 +34,7 @@ function toLocalInput(iso) {
 
 // Componente di gestione timbrature per amministratori: modifica (tipo/data/cantiere/note) ed eliminazione.
 export default function AdminTimbraturaList({ timbrature, cantieri = [], onCambiata }) {
+  const queryClient = useQueryClient();
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -63,6 +65,7 @@ export default function AdminTimbraturaList({ timbrature, cantieri = [], onCambi
         note: form.note,
       };
       await base44.entities.Timbratura.update(editing.id, payload);
+      queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
       // Riallinea i rapportini dei giorni coinvolti (origine e destinazione)
       await syncGiorno(editing.data_ora);
       await syncGiorno(payload.data_ora);
@@ -76,6 +79,7 @@ export default function AdminTimbraturaList({ timbrature, cantieri = [], onCambi
   const elimina = async () => {
     if (!deleting) return;
     await base44.entities.Timbratura.delete(deleting.id);
+    queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
     // Ricalcola le ore del rapportino del cantiere/giorno del timbro eliminato
     if (deleting.cantiere_id) await syncGiorno(deleting.data_ora);
     setDeleting(null);

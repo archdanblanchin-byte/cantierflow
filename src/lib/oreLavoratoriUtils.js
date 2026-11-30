@@ -9,6 +9,12 @@ export const KM_PER_MINUTO_MANCANTE = 1;
 import { classificaSpostamentiGiornata } from "@/lib/rapportiniFromTimbrature";
 import { calcolaValoriTrasferta } from "@/lib/trasfertaValori";
 
+// Il riepilogo usa il rapportino solo per ore non copiate dalle timbrature.
+export function oreStoricheRapportino(collaboratore) {
+  const daTimbrature = collaboratore.user_email && (collaboratore.ora_ingresso || collaboratore.ora_uscita);
+  return daTimbrature ? null : collaboratore.ore_lavorate || 0;
+}
+
 export function arrotondaOreQuarti(ore) {
   return arrotondaOre(ore);
 }
@@ -181,14 +187,13 @@ export function buildDettaglioGiorno(vociRapportini, timbratureGiorno) {
   const cantieriMap = {};
   (vociRapportini || []).forEach((v) => {
     const nome = v.cantiere || "—";
-    if (!cantieriMap[nome]) cantieriMap[nome] = { nome, ore: 0, stato: null };
-    cantieriMap[nome].ore += v.ore || 0;
-    if (v.stato) cantieriMap[nome].stato = v.stato;
+    const cantiere = cantieriMap[nome] ||= { nome, ore: null, stato: null };
+    if (v.ore !== null) cantiere.ore = (cantiere.ore || 0) + (v.ore || 0);
+    if (v.stato) cantiere.stato = v.stato;
   });
-  const cantieriRapportini = Object.values(cantieriMap).map((c) => ({
-    ...c,
-    ore: arrotondaOreQuarti(c.ore),
-  }));
+  const cantieriRapportini = Object.values(cantieriMap)
+    .filter((c) => c.ore !== null)
+    .map((c) => ({ ...c, ore: arrotondaOreQuarti(c.ore) }));
 
   // Le timbrature sono la fonte unica: se la giornata ha timbrature, ore e
   // cantieri vengono da lì (stesso conteggio del riepilogo timbrature), così i

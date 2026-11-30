@@ -224,6 +224,7 @@ export default function Timbratura() {
       setError(`Posizione fuori cantiere: sei a ${(v.distanza / 1000).toFixed(1)} km dal cantiere (raggio ${(v.raggio / 1000).toFixed(1)} km).`);
     }
     queryClient.invalidateQueries({ queryKey: ["timbrature-giornata", user.email, giornoKey] });
+    queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
     queryClient.invalidateQueries({ queryKey: ["timbrature-giornaliere"] });
     await aggiornaRapportino(record.data_ora);
     return record;
@@ -363,6 +364,7 @@ export default function Timbratura() {
       });
       await aggiornaRapportino(d.timbro.data_ora);
       queryClient.invalidateQueries({ queryKey: ["timbrature-giornata", user.email, giornoKey] });
+      queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
     } catch (e) {
       toast.error("Nota non salvata: " + e.message);
     }
@@ -396,6 +398,7 @@ export default function Timbratura() {
       }
       await base44.entities.Timbratura.update(editando.id, payload);
       queryClient.invalidateQueries({ queryKey: ["timbrature-giornata", user.email, giornoKey] });
+      queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
       // Riallinea i rapportini dei giorni coinvolti (origine e destinazione)
       const giorni = [...new Set([editando.data_ora, editForm.data_ora].filter(Boolean).map((d) => new Date(d).toDateString()))];
       for (const g of giorni) await aggiornaRapportino(g);
@@ -410,6 +413,7 @@ export default function Timbratura() {
     try {
       await base44.entities.Timbratura.delete(t.id);
       queryClient.invalidateQueries({ queryKey: ["timbrature-giornata", user.email, giornoKey] });
+      queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
       // Ricalcola le ore del rapportino del cantiere/giorno del timbro eliminato
       aggiornaRapportino(t.data_ora);
       toast.success("Timbratura eliminata");

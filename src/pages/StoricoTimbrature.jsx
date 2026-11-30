@@ -77,6 +77,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
     for (const g of giorni) await syncGiorno(g);
     queryClient.invalidateQueries({ queryKey: ["storico-timbrature"] });
     queryClient.invalidateQueries({ queryKey: ["timbrature-giornata"] });
+    queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
     queryClient.invalidateQueries({ queryKey: ["rapportini"] });
   };
 
@@ -88,6 +89,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
     await syncGiorno(payload.data_ora);
     queryClient.invalidateQueries({ queryKey: ["storico-timbrature"] });
     queryClient.invalidateQueries({ queryKey: ["timbrature-giornata"] });
+    queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
     queryClient.invalidateQueries({ queryKey: ["rapportini"] });
   };
 
@@ -103,6 +105,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
     await syncGiorno(payloads[0].data_ora);
     queryClient.invalidateQueries({ queryKey: ["storico-timbrature"] });
     queryClient.invalidateQueries({ queryKey: ["timbrature-giornata"] });
+    queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
     queryClient.invalidateQueries({ queryKey: ["rapportini"] });
   };
 
@@ -126,6 +129,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
     setDeleting(false);
     queryClient.invalidateQueries({ queryKey: ["storico-timbrature"] });
     queryClient.invalidateQueries({ queryKey: ["timbrature-giornata"] });
+    queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
   };
 
   const handleBulkDelete = async () => {
@@ -152,6 +156,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
     setSelectedDays(new Set());
     queryClient.invalidateQueries({ queryKey: ["storico-timbrature"] });
     queryClient.invalidateQueries({ queryKey: ["timbrature-giornata"] });
+    queryClient.invalidateQueries({ queryKey: ["timbrature-mese"] });
   };
 
   const toggleDaySelection = (key) => {

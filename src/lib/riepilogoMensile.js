@@ -1,6 +1,6 @@
 import { startOfMonth, endOfMonth, eachDayOfInterval, format } from "date-fns";
 import { arrotondaOre } from "@/lib/timbratureUtils";
-import { oreGiornoDaTimbrature, calcolaTrasfertaGiorno } from "@/lib/oreLavoratoriUtils";
+import { oreGiornoDaTimbrature, calcolaTrasfertaGiorno, oreStoricheRapportino } from "@/lib/oreLavoratoriUtils";
 import { risolviTrasfertaGiorno } from "@/lib/trasfertaValori";
 
 // Ore lavorative previste in una giornata ordinaria.
@@ -83,8 +83,9 @@ export function buildRiepilogoMensile({
         const ok = c.collaboratore_id === collab.id || (c.nome && collab.nome && c.nome === collab.nome);
         if (!ok) return;
         const cella = get(k);
-        if (r.cantiere_nome && !(r.cantiere_nome in cella.oreRapportino)) {
-          cella.oreRapportino[r.cantiere_nome] = c.ore_lavorate || 0;
+        const oreStoriche = oreStoricheRapportino(c);
+        if (oreStoriche !== null && r.cantiere_nome && !(r.cantiere_nome in cella.oreRapportino)) {
+          cella.oreRapportino[r.cantiere_nome] = oreStoriche;
         }
         if (c.note_imprevisti) cella.nota = c.note_imprevisti;
       });
