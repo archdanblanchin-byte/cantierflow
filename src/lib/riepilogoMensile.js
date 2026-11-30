@@ -156,12 +156,15 @@ export function buildRiepilogoMensile({
       if (tims.length) {
         // Ore dalla fonte unica (le timbrature): stesso conteggio del riepilogo
         // timbrature, così i due prospetti combaciano.
+        // Le ore della cella sono SOLO la lavorazione in cantiere: gli
+        // spostamenti non si sommano (regola delle 8 ore). Il tempo degli
+        // spostamenti resta visibile nella colonna "Spost." separata.
         const calc = oreGiornoDaTimbrature(tims);
         cella.oreCantieri = calc.oreCantieri;
         cella.oreSpost = calc.oreSpost;
         cella.oreSpostTot = calc.oreSpostTot || 0;
         cella.perCantiere = calc.perCantiere;
-        cella.ore = calc.oreTotali;
+        cella.ore = calc.oreCantieri;
       } else {
         // Nessuna timbratura nella giornata: si usano i rapportini (storico).
         cella.perCantiere = cella.oreRapportino || {};
