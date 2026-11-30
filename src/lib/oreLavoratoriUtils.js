@@ -177,7 +177,7 @@ export function calcolaTrasfertaGiorno(timbratureGiorno, cantieri, config) {
 
   return {
     ...valori,
-    minuti_lavorati: minutiLavoroCantiere,
+    minuti_lavorati: minutiNetti,
     minuti_spostamento: minutiSpostamento,
     tipo_trasferta: nessunaTrasferta ? null : fasciaRiconosciuta,
     label: nessunaTrasferta ? "—" : fasciaRiconosciuta,
