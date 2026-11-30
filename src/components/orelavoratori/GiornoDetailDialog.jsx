@@ -10,6 +10,7 @@ import { TRASFERTA_CONFIG, STEP_CONFIG, fmtOre } from "@/lib/timbratureUtils";
 import { formatDataBreve } from "@/lib/oreLavoratoriUtils";
 import { fmtOrePermesso } from "@/lib/riepilogoMensile";
 import ModificaTrasfertaGiorno from "@/components/orelavoratori/ModificaTrasfertaGiorno";
+import ModificaTimbraturaGiorno from "@/components/orelavoratori/ModificaTimbraturaGiorno";
 
 export default function GiornoDetailDialog({
   open,
@@ -22,9 +23,11 @@ export default function GiornoDetailDialog({
   permesso,
   correzioneTrasferta,
   timbrature = [],
+  cantieriPerModifica,
   notaGiornata = null,
 }) {
   const [mostraTimbrature, setMostraTimbrature] = useState(false);
+  const [timbroDaModificare, setTimbroDaModificare] = useState(null);
   const timbratureOrd = (timbrature || [])
     .slice()
     .sort((a, b) => new Date(a.data_ora) - new Date(b.data_ora));
@@ -370,6 +373,12 @@ export default function GiornoDetailDialog({
                           {(t.distanza_metri / 1000).toFixed(t.distanza_metri < 1000 ? 2 : 1)} km
                         </span>
                       )}
+                      {cantieriPerModifica && (
+                        <Button size="sm" variant="outline" onClick={() => setTimbroDaModificare(t)}
+                          aria-label={`Modifica ${cfgT.label || t.tipo_evento} delle ${format(new Date(t.data_ora), "HH:mm")}`}>
+                          Modifica
+                        </Button>
+                      )}
                     </div>
                   );
                 })}
@@ -382,6 +391,10 @@ export default function GiornoDetailDialog({
           <Button variant="outline" className="w-full" onClick={onApriCalendario}>
             <CalendarDays className="w-4 h-4 mr-1.5" /> Apri nel calendario di {collaboratoreNome}
           </Button>
+        )}
+        {cantieriPerModifica && timbroDaModificare && (
+          <ModificaTimbraturaGiorno timbratura={timbroDaModificare} cantieri={cantieriPerModifica}
+            onClose={() => setTimbroDaModificare(null)} />
         )}
       </DialogContent>
     </Dialog>

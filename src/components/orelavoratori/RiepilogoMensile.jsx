@@ -37,6 +37,7 @@ export default function RiepilogoMensile({
   totaliGiorno,
   mese,
   onGiornoClick,
+  modificaTimbrature,
   onAggiornaPermessi,
   loadingPermessi,
 }) {
@@ -137,7 +138,7 @@ export default function RiepilogoMensile({
                   const weekend = FINE_SETTIMANA.includes(d.getDay());
                   const cfg = cella?.fascia ? TRASFERTA_CONFIG[cella.fascia] : null;
                   const permesso = cella?.permesso || null;
-                  const haLavoro = !!cella && ((cella.ore || 0) > 0 || !!cella.trasferta);
+                  const haLavoro = !!cella && ((cella.ore || 0) > 0 || !!cella.trasferta || (modificaTimbrature && cella.haTimbrature));
                   const vuota = !haLavoro && !permesso;
                   // Lo sfondo resta quello della trasferta/sede; deficit e straordinario
                   // si vedono solo dal colore del testo.

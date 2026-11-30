@@ -477,6 +477,7 @@ export default function OreLavoratori() {
             <RiepilogoMensile
               {...riepilogo}
               mese={mese}
+              modificaTimbrature={me?.role === "admin"}
               onAggiornaPermessi={isGestore ? aggiornaPermessi : undefined}
               loadingPermessi={loadingPermessi}
               onGiornoClick={(collab, key) => {
@@ -500,6 +501,7 @@ export default function OreLavoratori() {
           trasferta={trasfertaGiorno}
           collaboratoreNome={selectedCollab?.nome || ""}
           onApriCalendario={() => setVista("elenco")}
+          cantieriPerModifica={me?.role === "admin" ? cantieri : undefined}
           permesso={giornoPermesso}
           correzioneTrasferta={correzioneTrasferta}
           timbrature={giornoKey ? timbGiornoMap[giornoKey] || [] : []}

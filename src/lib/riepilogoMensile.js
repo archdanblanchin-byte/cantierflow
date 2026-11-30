@@ -210,6 +210,7 @@ export function buildRiepilogoMensile({
         totKm += kmTrasferta;
         nTrasferte++;
       }
+      cella.haTimbrature = tims.length > 0;
       delete cella.tims;
     });
 

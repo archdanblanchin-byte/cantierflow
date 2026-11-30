@@ -30,7 +30,7 @@ function toLocalInput(iso) {
 }
 
 export default function TimbraturaEditDialog({
-  open, timbratura, cantieri = [], onOpenChange, onSave, canEditTime = true,
+  open, timbratura, cantieri = [], onOpenChange, onSave, onSaveError, canEditTime = true,
 }) {
   const [tipo, setTipo] = useState("ingresso");
   const [dataOra, setDataOra] = useState("");
@@ -76,6 +76,9 @@ export default function TimbraturaEditDialog({
       }
       await onSave(payload);
       onOpenChange(false);
+    } catch (error) {
+      if (!onSaveError) throw error;
+      onSaveError(error);
     } finally {
       setSaving(false);
     }
