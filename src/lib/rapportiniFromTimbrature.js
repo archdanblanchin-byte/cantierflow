@@ -205,8 +205,13 @@ export function classificaSpostamentiGiornata(timbrature) {
   const totSpostamento = spostamentoMs / 3600000;
   const nettoMs = lavoroMs + spostamentoMs;
   const sogliaMs = ORE_LAVORO_GIORNO * 3600000;
-  const oltreOtto = nettoMs >= sogliaMs;
-  const deficitMs = Math.max(0, sogliaMs - nettoMs);
+  // La soglia delle 8 ore è sulla LAVORAZIONE in cantiere (lavoroMs), non sul
+  // netto: gli spostamenti non concorrono al raggiungimento delle 8 ore. Solo
+  // dopo 8h effettive di cantiere tutti gli spostamenti sono trasferta; prima,
+  // la quota di spostamento necessaria a colmare il deficit diventa lavoro e
+  // il resto resta trasferta (1 min mancante = 1 km sottratto).
+  const oltreOtto = lavoroMs >= sogliaMs;
+  const deficitMs = Math.max(0, sogliaMs - lavoroMs);
   const spostamentoLavoroMs = Math.min(spostamentoMs, deficitMs);
   const spostamentoTrasfertaMs = Math.max(0, spostamentoMs - spostamentoLavoroMs);
   const oreSpostamentoLavorative = spostamentoLavoroMs / 3600000;
@@ -226,6 +231,7 @@ export function classificaSpostamentiGiornata(timbrature) {
     totGiornaliero,
     perCantiere,
     nettoMs,
+    lavoroMs,
     deficitMs,
   };
 }

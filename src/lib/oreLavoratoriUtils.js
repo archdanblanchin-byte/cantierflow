@@ -172,13 +172,15 @@ export function calcolaTrasfertaGiorno(timbratureGiorno, cantieri, config) {
   // Km degli spostamenti intermedi (escluse andata/ritorno dalla sede).
   const kmSpostamenti = calcolaKmSpostamenti(tims, cantieri, capannone);
 
-  // Soglia delle 8 ore sul TEMPO NETTO timbrato (lavorazione + spostamenti,
-  // pause escluse): il deficit (minuti mancanti alle 8h) diventa km tolti
-  // dalla trasferta (1 min = 1 km). Sopra le 8h il deficit è 0.
+  // Soglia delle 8 ore sulla LAVORAZIONE in cantiere (non sul netto): gli
+  // spostamenti non fanno maturare le 8 ore. Il deficit (minuti mancanti alle
+  // 8h di cantiere) diventa km tolti dalla trasferta (1 min = 1 km). Sopra le
+  // 8h di cantiere il deficit è 0 e tutti gli spostamenti sono trasferta.
   const classif = classificaSpostamentiGiornata(tims);
+  const minutiLavoro = Math.round((classif?.lavoroMs ?? 0) / 60000);
   const minutiNetti = Math.round((classif?.nettoMs ?? 0) / 60000);
-  const minutiMancanti = Math.max(0, ORE_LAVORO_GIORNO * 60 - minutiNetti);
-  const sopraOtto = minutiNetti >= ORE_LAVORO_GIORNO * 60;
+  const minutiMancanti = Math.max(0, ORE_LAVORO_GIORNO * 60 - minutiLavoro);
+  const sopraOtto = minutiLavoro >= ORE_LAVORO_GIORNO * 60;
   const minutiSpostamento = Math.round((classif?.totSpostamento || 0) * 60);
 
   const valori = calcolaValoriTrasferta({
@@ -193,6 +195,7 @@ export function calcolaTrasfertaGiorno(timbratureGiorno, cantieri, config) {
   return {
     ...valori,
     minuti_lavorati: minutiNetti,
+    minuti_lavoro_cantiere: minutiLavoro,
     minuti_spostamento: minutiSpostamento,
     tipo_trasferta: nessunaTrasferta ? null : fasciaRiconosciuta,
     label: nessunaTrasferta ? "—" : fasciaRiconosciuta,
