@@ -3,22 +3,27 @@ import { classificaFascia } from "@/lib/timbratureUtils";
 const decimo = (n) => Math.round(n * 10) / 10;
 
 // Unico calcolo dei valori derivati, usato sia in lettura sia nel salvataggio.
-// Nuova logica: la fascia è UNICA, calcolata sui km complessivi
-// (andata + ritorno + spostamenti) diviso 2, meno il deficit di ore di cantiere
-// (1 min mancante alle 8h = 1 km tolto dalla trasferta).
-// Non si usano più fasce separate per andata e ritorno.
+// La fascia è UNICA, calcolata sui km riconosciuti (totali ÷ 2). Il deficit di
+// ore di cantiere (1 min mancante alle 8h = 1 km) si sottrae SOLO dagli
+// spostamenti: andata e ritorno restano intatti. Non si usano più fasce
+// separate per andata e ritorno.
 export function calcolaValoriTrasferta(dati = {}, config) {
-  const km_andata = dati.km_andata ?? 0;
-  const km_ritorno = dati.km_ritorno ?? 0;
-  const km_spostamenti = dati.km_spostamenti ?? 0;
+  const km_andata = decimo(dati.km_andata ?? 0);
+  const km_ritorno = decimo(dati.km_ritorno ?? 0);
+  const km_spostamenti = decimo(dati.km_spostamenti ?? 0);
   const minuti_mancanti = Math.max(0, dati.minuti_mancanti ?? 0);
   const km_totali = decimo(km_andata + km_ritorno + km_spostamenti);
   const km_deficit = decimo(minuti_mancanti); // 1 minuto mancante = 1 km
-  const km_riconosciuti = Math.max(0, decimo((km_totali - km_deficit) / 2));
+  // Il deficit (minuti di lavoro mancanti) si sottrae SOLO dagli spostamenti:
+  // andata e ritorno restano intatti. Se il deficit supera gli spostamenti,
+  // gli spostamenti riconosciuti sono 0 e la trasferta resta andata + ritorno.
+  const km_spostamenti_riconosciuti = Math.max(0, decimo(km_spostamenti - km_deficit));
+  const km_riconosciuti = decimo((km_andata + km_ritorno + km_spostamenti_riconosciuti) / 2);
   return {
-    km_andata: decimo(km_andata),
-    km_ritorno: decimo(km_ritorno),
+    km_andata,
+    km_ritorno,
     km_spostamenti,
+    km_spostamenti_riconosciuti,
     km_totali,
     km_media: decimo(km_totali / 2),
     km_riconosciuti,

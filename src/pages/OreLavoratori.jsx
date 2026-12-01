@@ -339,6 +339,25 @@ export default function OreLavoratori() {
         }
       : null;
 
+  // Navigazione con le frecce nel dettaglio giornata del riepilogo:
+  // ← → tra le giornate del mese, ↑ ↓ tra i collaboratori.
+  const giorniKeys = riepilogo.giorni.map((d) => format(d, "yyyy-MM-dd"));
+  const collabsList = riepilogo.righe.map((r) => r.collaboratore);
+  const navigaGiorno = (dir) => {
+    if (!giornoKey) return;
+    if (dir === "left" || dir === "right") {
+      const i = giorniKeys.indexOf(giornoKey);
+      if (i === -1) return;
+      const ni = dir === "left" ? i - 1 : i + 1;
+      if (ni >= 0 && ni < giorniKeys.length) setGiornoKey(giorniKeys[ni]);
+    } else if (selectedCollab) {
+      const i = collabsList.findIndex((c) => c.id === selectedCollab.id);
+      if (i === -1) return;
+      const ni = dir === "up" ? i - 1 : i + 1;
+      if (ni >= 0 && ni < collabsList.length) setSelectedCollab(collabsList[ni]);
+    }
+  };
+
   const prevMese = () => setMese((m) => startOfMonth(addMonths(m, -1)));
   const nextMese = () => setMese((m) => startOfMonth(addMonths(m, 1)));
 
@@ -507,6 +526,7 @@ export default function OreLavoratori() {
           correzioneTrasferta={correzioneTrasferta}
           timbrature={giornoKey ? timbGiornoMap[giornoKey] || [] : []}
           notaGiornata={giornoKey ? notaGiornataMap[giornoKey] || null : null}
+          onNavigate={navigaGiorno}
         />
 
         <BottomNav />
