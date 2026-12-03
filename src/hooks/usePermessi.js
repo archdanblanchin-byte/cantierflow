@@ -47,6 +47,9 @@ export function usePermessi() {
   const puoVedere = (key) => {
     if (isAdmin) return true;
     if (SEZIONI_APP.find(s => s.key === key)?.adminOnly) return false;
+    // Il Check-in settimanale è visibile a tutti i ruoli: la compilazione
+    // è aperta a tutti, le statistiche restano riservate (gate dedicato).
+    if (key === "checkin") return true;
     return sezioniPermesse.includes(key);
   };
 
