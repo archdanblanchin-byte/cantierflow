@@ -1,0 +1,74 @@
+{
+  "name": "Risposta",
+  "type": "object",
+  "properties": {
+    "settimana": {
+      "type": "string",
+      "description": "Identificativo settimana ISO YYYY-WW"
+    },
+    "data_invio": {
+      "type": "string",
+      "format": "date",
+      "description": "Data di compilazione"
+    },
+    "umore_gruppo": {
+      "type": "number",
+      "description": "Come ti sei trovato con il tuo gruppo? (1-5)"
+    },
+    "crescita_personale": {
+      "type": "number",
+      "description": "Quanto sei cresciuto professionalmente? (1-5)"
+    },
+    "chiarezza_direttive": {
+      "type": "number",
+      "description": "Quanto chiare le direttive ricevute? (1-5)"
+    }
+  },
+  "required": [
+    "settimana",
+    "umore_gruppo",
+    "crescita_personale",
+    "chiarezza_direttive"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

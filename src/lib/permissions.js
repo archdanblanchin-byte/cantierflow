@@ -1,7 +1,7 @@
 import {
   ClipboardList, Building2, Camera, BookUser,
   CalendarDays, BarChart2, Settings, Car,
-  HardHat, Clock, CalendarClock, StickyNote, Hammer, FileText, Archive, Package, PaintBucket, ListTodo, ClipboardCheck, Ruler,
+  HardHat, Clock, CalendarClock, StickyNote, Hammer, FileText, Archive, Package, PaintBucket, ListTodo, ClipboardCheck, Ruler, Sparkles,
 } from "lucide-react";
 
 export const RUOLI = [
@@ -31,15 +31,16 @@ export const SEZIONI_APP = [
   { key: "note", label: "Note", path: "/note", icon: StickyNote, color: "bg-teal-600" },
   { key: "task", label: "Task", path: "/task", icon: ListTodo, color: "bg-emerald-600" },
   { key: "workflow", label: "WorkFlow", path: "/workflow", icon: Hammer, color: "bg-amber-700" },
+  { key: "checkin", label: "Check-in", path: "/checkin", icon: Sparkles, color: "bg-violet-600" },
   { key: "documenti", label: "Documenti", path: "/documenti", icon: FileText, color: "bg-indigo-600" },
   { key: "impostazioni", label: "Impostazioni", path: "/impostazioni", icon: Settings, color: "bg-slate-700", adminOnly: true },
 ];
 
 export const PERMESSI_DEFAULT = {
   admin: SEZIONI_APP.map(s => s.key),
-  responsabile_tecnico: ["strumenti", "sopralluogo", "rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "anagrafe", "inventario", "campioni", "ore_lavoratori", "programmazione", "programma", "cronoprogramma", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti"],
-  capocantiere: ["strumenti", "sopralluogo", "rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "anagrafe", "inventario", "campioni", "ore_lavoratori", "programmazione", "programma", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti"],
-  collaboratore: ["rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "inventario", "campioni", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti"],
+  responsabile_tecnico: ["strumenti", "sopralluogo", "rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "anagrafe", "inventario", "campioni", "ore_lavoratori", "programmazione", "programma", "cronoprogramma", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti", "checkin"],
+  capocantiere: ["strumenti", "sopralluogo", "rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "anagrafe", "inventario", "campioni", "ore_lavoratori", "programmazione", "programma", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti", "checkin"],
+  collaboratore: ["rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "inventario", "campioni", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti", "checkin"],
 };
 
 export function getRuoloLabel(key) {

@@ -44,6 +44,10 @@ import Sopraluogo from './pages/Sopraluogo';
 import Strumenti from './pages/Strumenti';
 import Misurazioni from './pages/Misurazioni';
 import MisurazioniWorkspace from './pages/MisurazioniWorkspace';
+import Compila from './pages/Compila';
+import Statistiche from './pages/Statistiche';
+import RisposteTeam from './pages/RisposteTeam';
+import RispostaPersona from './pages/RispostaPersona';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -125,6 +129,12 @@ const AuthenticatedApp = () => {
       <Route path="/task" element={<Task />} />
       <Route path="/workflow" element={<WorkflowApp />} />
       <Route path="/importa-foto" element={<ImportaFotoDrive />} />
+
+      {/* Check-in settimanale */}
+      <Route path="/checkin" element={<Compila />} />
+      <Route path="/statistiche" element={<Statistiche />} />
+      <Route path="/risposte-team" element={<RisposteTeam />} />
+      <Route path="/risposte-team/:userId" element={<RispostaPersona />} />
 
       <Route path="*" element={<PageNotFound />} />
     </AnimatedRoutes>
