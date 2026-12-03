@@ -3,19 +3,23 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Send, BarChart3 } from "lucide-react";
+import { CheckCircle2, Send, BarChart3, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import confetti from "canvas-confetti";
 import ScalaDomanda from "@/components/checkin/ScalaDomanda";
 import AccountButton from "@/components/AccountButton";
-import { DOMANDE, settimanaCorrente } from "@/lib/domande";
+import { domandeAttuali, settimanaCorrente, finestraAperta, prossimaApertura } from "@/lib/domande";
+import { puoVedereStatistiche } from "@/lib/checkinAccess";
 
 export default function Compila() {
   const [risposte, setRisposte] = useState({});
   const settimana = settimanaCorrente();
+  const domande = domandeAttuali(settimana);
+  const aperta = finestraAperta();
   const queryClient = useQueryClient();
 
   const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
+  const puòVedere = puoVedereStatistiche(user);
 
   const { data: giaInviata, isLoading } = useQuery({
     queryKey: ["mia-risposta", settimana, user?.id],
@@ -41,7 +45,7 @@ export default function Compila() {
     },
   });
 
-  const completo = DOMANDE.every((d) => risposte[d.key]);
+  const completo = domande.every((d) => risposte[d.key]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,17 +59,42 @@ export default function Compila() {
             <p className="text-muted-foreground mt-2">3 domande veloci, 30 secondi.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/statistiche">
-              <Button variant="outline" size="icon" className="rounded-full">
-                <BarChart3 className="w-4 h-4" />
-              </Button>
-            </Link>
+            {puòVedere && (
+              <Link to="/statistiche">
+                <Button variant="outline" size="icon" className="rounded-full">
+                  <BarChart3 className="w-4 h-4" />
+                </Button>
+              </Link>
+            )}
             <AccountButton />
           </div>
         </div>
 
         <AnimatePresence mode="wait">
-          {!isLoading && (giaInviata || invia.isSuccess) ? (
+          {!aperta ? (
+            <motion.div
+              key="closed"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bg-card border border-border rounded-3xl p-10 text-center shadow-sm"
+            >
+              <div className="w-16 h-16 mx-auto rounded-full bg-accent flex items-center justify-center mb-4">
+                <Lock className="w-8 h-8 text-accent-foreground" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">Il check-in è chiuso</h2>
+              <p className="text-muted-foreground mb-6">
+                Si compila una volta alla settimana, dal venerdì al sabato sera.
+                <br /> Prossima apertura: <span className="font-semibold text-foreground">{prossimaApertura()}</span>.
+              </p>
+              {puòVedere && (
+                <Link to="/statistiche">
+                  <Button className="rounded-full px-6">
+                    <BarChart3 className="w-4 h-4 mr-2" /> Vedi le statistiche
+                  </Button>
+                </Link>
+              )}
+            </motion.div>
+          ) : !isLoading && (giaInviata || invia.isSuccess) ? (
             <motion.div
               key="done"
               initial={{ opacity: 0, scale: 0.95 }}
@@ -79,15 +108,17 @@ export default function Compila() {
               <p className="text-muted-foreground mb-6">
                 Hai già inviato la tua risposta per questa settimana. Ci vediamo venerdì prossimo!
               </p>
-              <Link to="/statistiche">
-                <Button className="rounded-full px-6">
-                  <BarChart3 className="w-4 h-4 mr-2" /> Vedi le statistiche
-                </Button>
-              </Link>
+              {puòVedere && (
+                <Link to="/statistiche">
+                  <Button className="rounded-full px-6">
+                    <BarChart3 className="w-4 h-4 mr-2" /> Vedi le statistiche
+                  </Button>
+                </Link>
+              )}
             </motion.div>
           ) : (
             <motion.div key="form" className="space-y-5">
-              {DOMANDE.map((d, i) => (
+              {domande.map((d, i) => (
                 <ScalaDomanda
                   key={d.key}
                   domanda={d}

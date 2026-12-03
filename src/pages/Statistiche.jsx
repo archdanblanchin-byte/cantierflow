@@ -8,11 +8,12 @@ import StatCard from "@/components/stats/StatCard";
 import GraficoAndamento from "@/components/stats/GraficoAndamento";
 import AccountButton from "@/components/AccountButton";
 import { DOMANDE, settimanaCorrente } from "@/lib/domande";
+import { puoVedereStatistiche } from "@/lib/checkinAccess";
 
 export default function Statistiche() {
   const settimana = settimanaCorrente();
   const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
-  const isAdmin = user?.role === "admin";
+  const puòVedere = puoVedereStatistiche(user);
 
   // Statistiche aggregate calcolate server-side: nessun dato individuale esposto.
   const { data, isLoading } = useQuery({
@@ -51,7 +52,7 @@ export default function Statistiche() {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            {isAdmin && (
+            {puòVedere && (
               <Link to="/risposte-team">
                 <Button variant="outline" className="rounded-full px-5">
                   <ListChecks className="w-4 h-4 mr-2" /> Risposte del team
@@ -67,7 +68,14 @@ export default function Statistiche() {
           </div>
         </div>
 
-        {isLoading ? (
+        {!puòVedere ? (
+          <div className="bg-card border border-border rounded-3xl p-12 text-center">
+            <p className="text-xl font-semibold mb-2">Accesso riservato</p>
+            <p className="text-muted-foreground">
+              Le statistiche del check-in sono visibili solo all'amministratore e a Jack.
+            </p>
+          </div>
+        ) : isLoading ? (
           <div className="flex justify-center py-20">
             <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
           </div>

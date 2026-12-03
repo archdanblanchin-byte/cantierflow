@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users2 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { DOMANDE, EMOJI_SCALA } from "@/lib/domande";
+import { puoVedereStatistiche } from "@/lib/checkinAccess";
 
 export default function RispostaPersona() {
   const { userId } = useParams();
   const ident = decodeURIComponent(userId || "");
   const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
-  const isAdmin = user?.role === "admin";
+  const isAdmin = puoVedereStatistiche(user);
 
   const { data: utenti = [] } = useQuery({
     queryKey: ["users"],

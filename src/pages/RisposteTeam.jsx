@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { BarChart3, ArrowLeft, Search } from "lucide-react";
 import { DOMANDE, EMOJI_SCALA } from "@/lib/domande";
+import { puoVedereStatistiche } from "@/lib/checkinAccess";
 import AccountButton from "@/components/AccountButton";
 
 export default function RisposteTeam() {
@@ -12,7 +13,7 @@ export default function RisposteTeam() {
   const [ricerca, setRicerca] = useState("");
 
   const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
-  const isAdmin = user?.role === "admin";
+  const isAdmin = puoVedereStatistiche(user);
 
   const { data: risposte = [], isLoading } = useQuery({
     queryKey: ["risposte-all"],
