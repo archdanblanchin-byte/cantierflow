@@ -61,7 +61,7 @@ export default function RispostaPersona() {
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center">
           <p className="text-xl font-semibold mb-2">Accesso riservato</p>
-          <p className="text-muted-foreground mb-6">Solo l'amministratore può vedere i profili individuali.</p>
+          <p className="text-muted-foreground mb-6">I profili individuali sono visibili solo all'amministratore, a Enrico e a Jack.</p>
           <Link to="/statistiche">
             <Button variant="outline" className="rounded-full">
               <ArrowLeft className="w-4 h-4 mr-2" /> Torna alle statistiche

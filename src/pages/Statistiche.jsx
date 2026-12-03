@@ -72,7 +72,7 @@ export default function Statistiche() {
           <div className="bg-card border border-border rounded-3xl p-12 text-center">
             <p className="text-xl font-semibold mb-2">Accesso riservato</p>
             <p className="text-muted-foreground">
-              Le statistiche del check-in sono visibili solo all'amministratore e a Jack.
+              Le statistiche del check-in sono visibili solo all'amministratore, a Enrico e a Jack.
             </p>
           </div>
         ) : isLoading ? (
