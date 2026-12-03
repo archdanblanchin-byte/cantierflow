@@ -41,7 +41,7 @@ export default function RisposteTeam() {
       .map((r) => ({
         ...r,
         utente: mappaUtenti[r.created_by_id],
-        nome: mappaUtenti[r.created_by_id]?.full_name || mappaUtenti[r.created_by_id]?.email || "—",
+        nome: r.membro_nome || mappaUtenti[r.created_by_id]?.full_name || mappaUtenti[r.created_by_id]?.email || "—",
       }))
       .filter((r) => r.nome.toLowerCase().includes(ricerca.toLowerCase()));
   }, [risposte, mappaUtenti, filtroSett, ricerca]);
@@ -140,7 +140,7 @@ export default function RisposteTeam() {
                   {righe.map((r) => (
                     <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                       <td className="px-5 py-4">
-                        <Link to={`/risposte-team/${r.created_by_id}`} className="flex items-center gap-3 group">
+                        <Link to={`/risposte-team/${encodeURIComponent(r.membro_nome || r.created_by_id)}`} className="flex items-center gap-3 group">
                           <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center font-semibold text-primary text-sm group-hover:bg-primary/20 transition-colors">
                             {r.nome.charAt(0).toUpperCase()}
                           </div>

@@ -9,6 +9,7 @@ import { DOMANDE, EMOJI_SCALA } from "@/lib/domande";
 
 export default function RispostaPersona() {
   const { userId } = useParams();
+  const ident = decodeURIComponent(userId || "");
   const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
   const isAdmin = user?.role === "admin";
 
@@ -18,13 +19,21 @@ export default function RispostaPersona() {
     queryFn: () => base44.entities.User.list(),
   });
   const { data: risposte = [], isLoading } = useQuery({
-    queryKey: ["risposte-utente", userId],
-    enabled: !!userId && isAdmin,
-    queryFn: () => base44.entities.Risposta.filter({ created_by_id: userId }, "-created_date", 500),
+    queryKey: ["risposte-utente", ident],
+    enabled: !!ident && isAdmin,
+    queryFn: () =>
+      base44.entities.Risposta.filter(
+        utenti.some((u) => u.id === ident) ? { created_by_id: ident } : { membro_nome: ident },
+        "-created_date",
+        500
+      ),
   });
 
-  const profilo = useMemo(() => utenti.find((u) => u.id === userId), [utenti, userId]);
-  const nome = profilo?.full_name || profilo?.email || "—";
+  const profilo = useMemo(
+    () => utenti.find((u) => u.id === ident) || utenti.find((u) => (u.full_name || u.email) === ident),
+    [utenti, ident]
+  );
+  const nome = profilo?.full_name || profilo?.email || ident || "—";
   const ordinate = useMemo(() => [...risposte].reverse(), [risposte]);
 
   const datiGrafico = useMemo(

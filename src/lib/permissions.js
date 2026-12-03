@@ -1,7 +1,7 @@
 import {
   ClipboardList, Building2, Camera, BookUser,
   CalendarDays, BarChart2, Settings, Car,
-  HardHat, Clock, CalendarClock, StickyNote, Hammer, FileText, Archive, Package, PaintBucket, ListTodo, ClipboardCheck, Ruler, Sparkles,
+  HardHat, Clock, CalendarClock, StickyNote, Hammer, FileText, Archive, Package, PaintBucket, ListTodo, ClipboardCheck, Ruler, Smile,
 } from "lucide-react";
 
 export const RUOLI = [
@@ -31,7 +31,7 @@ export const SEZIONI_APP = [
   { key: "note", label: "Note", path: "/note", icon: StickyNote, color: "bg-teal-600" },
   { key: "task", label: "Task", path: "/task", icon: ListTodo, color: "bg-emerald-600" },
   { key: "workflow", label: "WorkFlow", path: "/workflow", icon: Hammer, color: "bg-amber-700" },
-  { key: "checkin", label: "Check-in", path: "/checkin", icon: Sparkles, color: "bg-violet-600" },
+  { key: "checkin", label: "Check-in", path: "/checkin", icon: Smile, color: "bg-violet-600" },
   { key: "documenti", label: "Documenti", path: "/documenti", icon: FileText, color: "bg-indigo-600" },
   { key: "impostazioni", label: "Impostazioni", path: "/impostazioni", icon: Settings, color: "bg-slate-700", adminOnly: true },
 ];

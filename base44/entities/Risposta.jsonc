@@ -11,6 +11,10 @@
       "format": "date",
       "description": "Data di compilazione"
     },
+    "membro_nome": {
+      "type": "string",
+      "description": "Nome del membro (denormalizzato): serve a conservare lo storico anche per collaboratori senza account"
+    },
     "umore_gruppo": {
       "type": "number",
       "description": "Come ti sei trovato con il tuo gruppo? (1-5)"

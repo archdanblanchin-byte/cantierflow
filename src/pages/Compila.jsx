@@ -31,6 +31,7 @@ export default function Compila() {
       base44.entities.Risposta.create({
         settimana,
         data_invio: new Date().toISOString().split("T")[0],
+        membro_nome: user?.full_name || user?.email,
         ...risposte,
       }),
     onSuccess: () => {
