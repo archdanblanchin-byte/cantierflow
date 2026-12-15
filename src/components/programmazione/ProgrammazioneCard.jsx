@@ -2,13 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, Truck, Clock, CloudRain, Sun, Pencil, Trash2, Send, Copy } from "lucide-react";
 import CantiereNoteDot from "./CantiereNoteDot";
+import { nomeDoppio } from "@/lib/duplicatiProgrammazione";
 
 const TIPO_META = {
   normale: { label: "Giornata normale", icon: Sun, color: "bg-amber-100 text-amber-700" },
   pioggia: { label: "Giornata di pioggia", icon: CloudRain, color: "bg-blue-100 text-blue-700" },
 };
 
-export default function ProgrammazioneCard({ item, onEdit, onDelete, onPublish, onDuplicate, canManage, selectable, selected, onToggleSelect, readonly, cantiereNotes, currentUser }) {
+export default function ProgrammazioneCard({ item, onEdit, onDelete, onPublish, onDuplicate, canManage, selectable, selected, onToggleSelect, readonly, cantiereNotes, currentUser, duplicati }) {
   const meta = TIPO_META[item.tipo_giornata] || TIPO_META.normale;
   const Icon = meta.icon;
 
@@ -28,7 +29,9 @@ export default function ProgrammazioneCard({ item, onEdit, onDelete, onPublish, 
             <Icon className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="font-semibold truncate">{item.cantiere_nome || "Cantiere"}</p>
+            <p className={`font-semibold truncate ${nomeDoppio(item.cantiere_nome, duplicati?.cantieri) ? "text-red-600" : ""}`}>
+              {item.cantiere_nome || "Cantiere"}
+            </p>
             <p className="text-xs text-muted-foreground">{meta.label}</p>
           </div>
         </div>
@@ -48,13 +51,31 @@ export default function ProgrammazioneCard({ item, onEdit, onDelete, onPublish, 
         {item.collaboratori?.length > 0 && (
           <div className="flex items-start gap-2">
             <Users className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-            <span className="text-foreground/90">{item.collaboratori.map((c) => c.nome).join(", ")}</span>
+            <span className="text-foreground/90">
+              {item.collaboratori.map((c, i) => (
+                <span key={i}>
+                  <span className={nomeDoppio(c.nome, duplicati?.collaboratori) ? "text-red-600 font-semibold" : ""}>
+                    {c.nome}
+                  </span>
+                  {i < item.collaboratori.length - 1 && ", "}
+                </span>
+              ))}
+            </span>
           </div>
         )}
         {item.furgoni?.length > 0 && (
           <div className="flex items-start gap-2">
             <Truck className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-            <span className="text-foreground/90">{item.furgoni.map((f) => f.nome).join(", ")}</span>
+            <span className="text-foreground/90">
+              {item.furgoni.map((f, i) => (
+                <span key={i}>
+                  <span className={nomeDoppio(f.nome, duplicati?.furgoni) ? "text-red-600 font-semibold" : ""}>
+                    {f.nome}
+                  </span>
+                  {i < item.furgoni.length - 1 && ", "}
+                </span>
+              ))}
+            </span>
           </div>
         )}
         {(item.ora_arrivo_magazzino || item.ora_arrivo_cantiere) && (

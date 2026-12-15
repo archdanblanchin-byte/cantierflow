@@ -10,6 +10,8 @@ import ProgrammazioneCard from "@/components/programmazione/ProgrammazioneCard";
 import ProgrammazioneFormDialog from "@/components/programmazione/ProgrammazioneFormDialog";
 import WeekDateStrip from "@/components/programmazione/WeekDateStrip";
 import DuplicaProgrammazioneDialog from "@/components/programmazione/DuplicaProgrammazioneDialog";
+import AvvisoDuplicati from "@/components/programmazione/AvvisoDuplicati";
+import { trovaDuplicati } from "@/lib/duplicatiProgrammazione";
 import { usePermessi } from "@/hooks/usePermessi";
 
 export default function Programmazione() {
@@ -36,6 +38,7 @@ export default function Programmazione() {
 
   const normali = programmi.filter((p) => p.tipo_giornata === "normale");
   const pioggia = programmi.filter((p) => p.tipo_giornata === "pioggia");
+  const duplicati = trovaDuplicati(programmi);
 
   const reload = () => {
     qc.invalidateQueries({ queryKey: ["programmazioni", dataSelezionata] });
@@ -121,6 +124,7 @@ export default function Programmazione() {
               onDelete={handleDelete}
               onPublish={handlePublish}
               onDuplicate={handleDuplicate}
+              duplicati={duplicati}
             />
           ))}
         </div>
@@ -196,6 +200,7 @@ export default function Programmazione() {
               <p className="text-center text-sm text-muted-foreground py-8">Caricamento...</p>
             ) : (
               <>
+                <AvvisoDuplicati duplicati={duplicati} />
                 {renderGroup(normali, "Giornata normale", Sun, "bg-amber-500")}
                 {renderGroup(pioggia, "Giornata di pioggia", CloudRain, "bg-blue-500")}
               </>
