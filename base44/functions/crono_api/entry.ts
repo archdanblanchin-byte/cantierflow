@@ -28,6 +28,7 @@ export default async function(req) {
         entita: body.entita,
         id: body.id,
         data: body.data,
+        atteso_updated_date: body.atteso_updated_date,
         source: body.source || "EveryDay 4.0",
       };
       const r = await fetch(WRITE_URL, {

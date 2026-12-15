@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { addDays, endOfMonth, startOfMonth } from "date-fns";
 import { base44 } from "@/api/base44Client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import { conPiano, occupazione, fmt } from "@/lib/cronoCalc";
+import { caricaCronoprogramma, salvaCantiere, eliminaCantiere, salvaImpostazione } from "@/lib/cronoSync";
 import CronoToolbar from "@/components/cronoprogramma/CronoToolbar";
 import CronoGantt from "@/components/cronoprogramma/CronoGantt";
 import CronoCalendario from "@/components/cronoprogramma/CronoCalendario";
@@ -13,30 +14,36 @@ import CantiereFormDialog from "@/components/cronoprogramma/CantiereFormDialog";
 import SupervisoriDialog from "@/components/cronoprogramma/SupervisoriDialog";
 import LegendaSupervisori from "@/components/cronoprogramma/LegendaSupervisori";
 
-function useMaxDip() {
-  const [v, setV] = useState(() => Number(localStorage.getItem("crono_max_dip")) || 12);
-  const set = (n) => { setV(n); localStorage.setItem("crono_max_dip", String(n)); };
-  return [v, set];
-}
-
 export default function Cronoprogramma() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [cursor, setCursor] = useState(startOfMonth(new Date()));
   const [vista, setVista] = useState("gantt");
   const [mesi, setMesi] = useState(3);
-  const [maxDip, setMaxDip] = useMaxDip();
+  const [maxDip, setMaxDip] = useState(12);
   const [form, setForm] = useState({ open: false, item: null, date: "" });
   const [supOpen, setSupOpen] = useState(false);
 
-  const { data: grezzi = [], isLoading } = useQuery({
-    queryKey: ["crono-cantieri"],
-    queryFn: () => base44.entities.CronoCantiere.list("data_inizio", 1000),
+  // Dati veri del cronoprogramma: letti e scritti nell'app WorkFlow (fonte unica)
+  const { data: dati, isLoading, error } = useQuery({
+    queryKey: ["cronoprogramma"],
+    queryFn: caricaCronoprogramma,
+    refetchInterval: 30000,
   });
-  const { data: supervisori = [] } = useQuery({
-    queryKey: ["supervisori"],
-    queryFn: () => base44.entities.Supervisore.list("nome", 200),
-  });
+  const grezzi = useMemo(() => dati?.cantieri || [], [dati]);
+  const supervisori = useMemo(() => dati?.supervisori || [], [dati]);
+
+  // Max dipendenti salvato nelle impostazioni condivise
+  const maxDipInizializzato = useRef(false);
+  useEffect(() => {
+    const v = Number(dati?.impostazioni?.cronoprogramma_max_dipendenti);
+    if (v > 0) setMaxDip(v);
+  }, [dati]);
+  useEffect(() => {
+    if (!maxDipInizializzato.current) { maxDipInizializzato.current = true; return; }
+    const t = setTimeout(() => { salvaImpostazione("cronoprogramma_max_dipendenti", maxDip).catch(() => {}); }, 800);
+    return () => clearTimeout(t);
+  }, [maxDip]);
   const da = fmt(addDays(startOfMonth(cursor), -7));
   const a = fmt(addDays(endOfMonth(cursor), 7));
   const { data: permessiRes } = useQuery({
@@ -66,20 +73,17 @@ export default function Cronoprogramma() {
     maltempo: cantieri.reduce((s, c) => s + (Number(c.giorni_maltempo) || 0), 0),
   };
 
-  const refresh = () => qc.invalidateQueries({ queryKey: ["crono-cantieri"] });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["cronoprogramma"] });
   const onError = (e) => toast({ title: "Operazione non riuscita", description: e.message, variant: "destructive" });
   const chiudi = () => setForm({ open: false, item: null, date: "" });
 
   const salva = useMutation({
-    mutationFn: (data) => {
-      const { piano, id, created_date, updated_date, created_by_id, ...pulito } = data;
-      return form.item ? base44.entities.CronoCantiere.update(form.item.id, pulito) : base44.entities.CronoCantiere.create(pulito);
-    },
+    mutationFn: (data) => salvaCantiere(form.item ? { ...data, id: form.item.id } : data),
     onSuccess: () => { refresh(); chiudi(); toast({ title: "Cantiere salvato" }); },
     onError,
   });
   const elimina = useMutation({
-    mutationFn: (id) => base44.entities.CronoCantiere.delete(id),
+    mutationFn: (id) => eliminaCantiere(id),
     onSuccess: refresh,
     onError,
   });
@@ -87,7 +91,8 @@ export default function Cronoprogramma() {
     mutationFn: ({ c, delta }) => {
       const p = Math.max(0, (c.giorni_pioggia || 0) + delta);
       const m = Math.max(0, (c.giorni_maltempo || 0) + (p - (c.giorni_pioggia || 0)));
-      return base44.entities.CronoCantiere.update(c.id, { giorni_pioggia: p, giorni_maltempo: m });
+      const base = grezzi.find((g) => g.id === c.id) || c;
+      return salvaCantiere({ ...base, giorni_pioggia: p, giorni_maltempo: m });
     },
     onSuccess: refresh,
     onError,
@@ -103,6 +108,11 @@ export default function Cronoprogramma() {
   return (
     <div className="min-h-screen bg-background pb-28 safe-area-top-pt">
       <div className="max-w-6xl mx-auto px-4 py-5 space-y-4">
+        {error && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            Collegamento al cronoprogramma non attivo: {error.message}
+          </div>
+        )}
         <CronoToolbar
           cursor={cursor} setCursor={setCursor} maxDip={maxDip} setMaxDip={setMaxDip}
           vista={vista} setVista={setVista} onNuovo={() => nuovo()} onStampa={() => window.print()} riepilogo={riepilogo}

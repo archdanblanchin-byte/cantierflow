@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { salvaSupervisore, eliminaSupervisore } from "@/lib/cronoSync";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,16 +16,16 @@ export default function SupervisoriDialog({ open, onClose, supervisori }) {
   const { toast } = useToast();
   const [form, setForm] = useState(VUOTO);
   const [editId, setEditId] = useState(null);
-  const done = () => { qc.invalidateQueries({ queryKey: ["supervisori"] }); qc.invalidateQueries({ queryKey: ["crono-cantieri"] }); };
+  const done = () => qc.invalidateQueries({ queryKey: ["cronoprogramma"] });
   const onError = (e) => toast({ title: "Operazione non riuscita", description: e.message, variant: "destructive" });
 
   const salva = useMutation({
-    mutationFn: () => (editId ? base44.entities.Supervisore.update(editId, form) : base44.entities.Supervisore.create(form)),
+    mutationFn: () => salvaSupervisore(editId ? { ...form, id: editId } : form),
     onSuccess: () => { done(); setForm(VUOTO); setEditId(null); },
     onError,
   });
   const elimina = useMutation({
-    mutationFn: (id) => base44.entities.Supervisore.delete(id),
+    mutationFn: (id) => eliminaSupervisore(id),
     onSuccess: done,
     onError,
   });
