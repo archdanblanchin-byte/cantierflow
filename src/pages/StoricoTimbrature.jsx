@@ -12,6 +12,7 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { fmtOre } from "@/lib/timbratureUtils";
 import { classificaSpostamentiGiornata } from "@/lib/rapportiniFromTimbrature";
+import { stessoGiornoRoma } from "@/lib/giornoRoma";
 import TimbraturaTimeline from "@/components/timbrature/TimbraturaTimeline";
 import TimbraturaEditDialog from "@/components/timbrature/TimbraturaEditDialog";
 import TimbraturaAddDialog from "@/components/timbrature/TimbraturaAddDialog";
@@ -171,7 +172,6 @@ export default function StoricoTimbrature({ mode = "own" }) {
   // mode="all" forza la vista di tutti gli utenti (pagina "Tutte le timbrature");
   // mode="own" (default) mostra sempre e solo le proprie timbrature.
   const canSeeAll = mode === "all";
-  const todayKey = format(new Date(), "yyyy-MM-dd");
 
   const { data: timbrature = [], isLoading } = useQuery({
     queryKey: ["storico-timbrature", user?.email, canSeeAll],
@@ -392,7 +392,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
                   {!canSeeAll ? (
                     <TimbraturaTimeline
                       timbrature={giorno.list}
-                      canEdit={giorno.key === todayKey}
+                      canEdit={stessoGiornoRoma(giorno.list[0]?.data_ora)}
                       onEdit={(t) => { setEditTarget(t); setEditOpen(true); }}
                       onDelete={(t) => setDeleteTarget(t)}
                     />
@@ -424,6 +424,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
         onOpenChange={setEditOpen}
         onSave={handleSaveEdit}
         canEditTime={isAdmin}
+        canEditCantiere={isAdmin || stessoGiornoRoma(editTarget?.data_ora)}
       />
 
       {/* Aggiunta timbratura per un collaboratore (solo admin) */}

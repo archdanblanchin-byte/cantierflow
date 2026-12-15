@@ -30,7 +30,10 @@ function toLocalInput(iso) {
 }
 
 export default function TimbraturaEditDialog({
-  open, timbratura, cantieri = [], onOpenChange, onSave, onSaveError, canEditTime = true,
+  open, timbratura, cantieri = [], onOpenChange, onSave, onSaveError,
+  // L'amministratore corregge tutto; gli altri ruoli, entro la giornata,
+  // correggono solo cantiere e tipo evento: orario e posizione GPS restano quelli registrati.
+  canEditTime = true, canEditCantiere = canEditTime,
 }) {
   const [tipo, setTipo] = useState("ingresso");
   const [dataOra, setDataOra] = useState("");
@@ -56,13 +59,14 @@ export default function TimbraturaEditDialog({
   const handleSave = async () => {
     setSaving(true);
     try {
-      // Se canEditTime è false (utente non admin), si modifica solo il tipo evento
       const payload = { tipo_evento: tipo, nota: note };
-      if (canEditTime) {
-        payload.data_ora = new Date(dataOra).toISOString();
+      if (canEditCantiere) {
         const cantiere = cantieri.find((c) => c.id === cantiereId);
         payload.cantiere_id = cantiereId || null;
         payload.cantiere_nome = cantiere?.nome || cantiereNome || null;
+      }
+      if (canEditTime) {
+        payload.data_ora = new Date(dataOra).toISOString();
 
         // Correzione della posizione: un timbro "in sede" non genera trasferta,
         // uno "al cantiere" sì. Il luogo di lavoro spiega i casi fuori cantiere
@@ -118,12 +122,12 @@ export default function TimbraturaEditDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Cantiere {!canEditTime && <span className="text-[10px] text-muted-foreground">(non modificabile)</span>}</Label>
+            <Label>Cantiere {!canEditCantiere && <span className="text-[10px] text-muted-foreground">(non modificabile)</span>}</Label>
             {cantieriScelta.length > 0 ? (
               <select
                 value={cantiereId}
                 onChange={(e) => setCantiereId(e.target.value)}
-                disabled={!canEditTime}
+                disabled={!canEditCantiere}
                 className={selectClass}
               >
                 <option value="">Nessuno</option>
@@ -132,9 +136,16 @@ export default function TimbraturaEditDialog({
                 ))}
               </select>
             ) : (
-              <Input value={cantiereNome} onChange={(e) => setCantiereNome(e.target.value)} disabled={!canEditTime} />
+              <Input value={cantiereNome} onChange={(e) => setCantiereNome(e.target.value)} disabled={!canEditCantiere} />
             )}
           </div>
+
+          {!canEditTime && canEditCantiere && (
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Entro la giornata puoi correggere cantiere e tipo di evento. L'orario e la
+              posizione registrati restano invariati.
+            </p>
+          )}
 
           {canEditTime && (
             <>
