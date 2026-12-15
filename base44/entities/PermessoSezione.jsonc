@@ -23,6 +23,10 @@
     "azioni": {
       "type": "object",
       "description": "Matrice delle azioni per sezione: { chiaveSezione: ['vedere','creare','modificare','eliminare'] }"
+    },
+    "limiti_giornata": {
+      "type": "object",
+      "description": "Limite di modifica per sezione: { chiaveSezione: true } = modificabile solo nel giorno del record (fine giornata locale), false o assente = sempre modificabile. Vale per Rapportino e Timbratura."
     }
   },
   "required": [

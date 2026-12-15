@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { SEZIONI_APP } from "@/lib/permissions";
-import { matriceRuoloDaRecord, risolviPermessi, AZIONI } from "@/lib/autorizzazioni";
+import {
+  matriceRuoloDaRecord, risolviPermessi, AZIONI, limitiRuoloDaRecord, limiteGiornataRuolo,
+} from "@/lib/autorizzazioni";
 
 export function usePermessi() {
   const { user } = useAuth();
@@ -62,6 +64,15 @@ export function usePermessi() {
     return risolviPermessi({ matrice, override });
   }, [isAdmin, permessiRaw, ruolo, override]);
 
+  // Limiti di modifica scelti per il ruolo (rapportini e timbrature):
+  // true = si modifica solo nel giorno del record, false = sempre.
+  const limiti = useMemo(
+    () => (isAdmin ? {} : limitiRuoloDaRecord(permessiRaw.find((p) => p.ruolo === ruolo))),
+    [isAdmin, permessiRaw, ruolo]
+  );
+
+  const limiteGiornata = (key) => (isAdmin ? false : limiteGiornataRuolo(limiti, key));
+
   const gestoreInventario =
     isAdmin ||
     permessoExtra === "inventario" ||
@@ -95,6 +106,7 @@ export function usePermessi() {
     effettivi,
     puoVedere,
     puo,
+    limiteGiornata,
     isLoading,
   };
 }

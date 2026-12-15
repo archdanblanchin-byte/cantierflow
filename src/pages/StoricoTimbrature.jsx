@@ -25,9 +25,13 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
+import { usePermessi } from "@/hooks/usePermessi";
 
 export default function StoricoTimbrature({ mode = "own" }) {
   const navigate = useNavigate();
+  const { limiteGiornata } = usePermessi();
+  // Orologio del ruolo spento: la correzione del timbro resta sempre possibile.
+  const entroGiornata = limiteGiornata("timbratura");
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [user, setUser] = useState(null);
@@ -392,7 +396,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
                   {!canSeeAll ? (
                     <TimbraturaTimeline
                       timbrature={giorno.list}
-                      canEdit={stessoGiornoRoma(giorno.list[0]?.data_ora)}
+                      canEdit={!entroGiornata || stessoGiornoRoma(giorno.list[0]?.data_ora)}
                       onEdit={(t) => { setEditTarget(t); setEditOpen(true); }}
                       onDelete={(t) => setDeleteTarget(t)}
                     />
@@ -424,7 +428,7 @@ export default function StoricoTimbrature({ mode = "own" }) {
         onOpenChange={setEditOpen}
         onSave={handleSaveEdit}
         canEditTime={isAdmin}
-        canEditCantiere={isAdmin || stessoGiornoRoma(editTarget?.data_ora)}
+        canEditCantiere={isAdmin || !entroGiornata || stessoGiornoRoma(editTarget?.data_ora)}
       />
 
       {/* Aggiunta timbratura per un collaboratore (solo admin) */}

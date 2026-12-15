@@ -3,6 +3,21 @@ import { PERMESSI_DEFAULT } from "@/lib/permissions";
 // Azioni gestibili per ogni sezione dell'app.
 export const AZIONI = ["vedere", "creare", "modificare", "eliminare"];
 
+// Sezioni per cui si può scegliere se la modifica vale solo nel giorno del
+// record (fine giornata italiana) oppure sempre.
+export const SEZIONI_LIMITE_GIORNATA = ["rapportini", "timbratura"];
+
+// Limiti salvati sul ruolo: { sezione: true } = solo entro la giornata.
+// Senza scelta salvata il limite resta attivo, come è sempre stato.
+export function limitiRuoloDaRecord(record) {
+  return record?.limiti_giornata || {};
+}
+
+export function limiteGiornataRuolo(limiti, sezioneKey) {
+  if (!SEZIONI_LIMITE_GIORNATA.includes(sezioneKey)) return false;
+  return limiti?.[sezioneKey] !== false;
+}
+
 // Azioni concesse di default a un ruolo su una sezione.
 // - Il magazzino resta in sola consultazione finché l'amministratore non
 //   assegna esplicitamente la gestione (permesso "magazzino").

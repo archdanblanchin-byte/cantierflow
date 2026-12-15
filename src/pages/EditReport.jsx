@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { modificaRapportino } from "@/components/rapportino/accessoRapportino";
+import { usePermessi } from "@/hooks/usePermessi";
 
 import RapportinoUnico from "@/components/rapportino/RapportinoUnico";
 import { computePartecipantiEmail } from "@/lib/rapportinoPartecipanti";
@@ -20,15 +21,18 @@ export default function EditReport() {
   const [formData, setFormData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const { limiteGiornata, isLoading: permessiInCaricamento } = usePermessi();
 
   useEffect(() => {
+    // Attende i permessi: il limite "entro la giornata" dipende dal ruolo.
+    if (permessiInCaricamento) return;
     async function load() {
       const user = await base44.auth.me();
       setIsAdmin(user?.role === "admin");
       const results = await base44.entities.Rapportino.filter({ id });
       const report = results[0];
       if (!report) { navigate("/"); return; }
-      if (!modificaRapportino(report, user)) {
+      if (!modificaRapportino(report, user, Date.now(), limiteGiornata("rapportini"))) {
         toast.error("Non puoi modificare questo rapportino");
         navigate(`/report/${id}`);
         return;
@@ -37,7 +41,7 @@ export default function EditReport() {
       setLoading(false);
     }
     load();
-  }, [id]);
+  }, [id, permessiInCaricamento]);
 
   const { data: cantieri = [], refetch: refetchCantieri } = useQuery({
     queryKey: ["cantieri"],

@@ -7,9 +7,12 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Save, Lock, Loader2 } from "lucide-react";
 import { RUOLI, SEZIONI_APP } from "@/lib/permissions";
-import { matriceRuoloDaRecord } from "@/lib/autorizzazioni";
+import {
+  matriceRuoloDaRecord, limitiRuoloDaRecord, limiteGiornataRuolo, SEZIONI_LIMITE_GIORNATA,
+} from "@/lib/autorizzazioni";
 import { useToast } from "@/components/ui/use-toast";
 import AzioniToggle from "./AzioniToggle";
+import LimiteGiornataToggle from "./LimiteGiornataToggle";
 
 // Matrice delle sezioni e delle azioni consentite a ogni ruolo.
 export default function MatriceRuoli() {
@@ -28,7 +31,11 @@ export default function MatriceRuoli() {
     const map = {};
     RUOLI.forEach((r) => {
       const rec = existing.find((p) => p.ruolo === r.key);
-      map[r.key] = { id: rec?.id || null, azioni: matriceRuoloDaRecord(rec, r.key) };
+      map[r.key] = {
+        id: rec?.id || null,
+        azioni: matriceRuoloDaRecord(rec, r.key),
+        limiti: limitiRuoloDaRecord(rec),
+      };
     });
     setMatrici(map);
   }, [isLoading, existing]);
@@ -55,6 +62,20 @@ export default function MatriceRuoli() {
     });
   };
 
+  // Orologio: attiva o disattiva il limite "entro la giornata" della sezione.
+  const toggleLimite = (ruoloKey, sezioneKey) => {
+    setMatrici((prev) => {
+      const correnti = prev[ruoloKey].limiti || {};
+      return {
+        ...prev,
+        [ruoloKey]: {
+          ...prev[ruoloKey],
+          limiti: { ...correnti, [sezioneKey]: correnti[sezioneKey] === false },
+        },
+      };
+    });
+  };
+
   const salva = async () => {
     setSaving(true);
     try {
@@ -66,16 +87,22 @@ export default function MatriceRuoli() {
           if (Array.isArray(elenco) && elenco.includes("vedere")) pulita[sezione] = elenco;
         });
         const sezioni = Object.keys(pulita);
+        const limiti = {};
+        SEZIONI_LIMITE_GIORNATA.forEach((k) => {
+          if (pulita[k]) limiti[k] = limiteGiornataRuolo(matrici[ruolo.key].limiti, k);
+        });
         if (id) {
           await base44.entities.PermessoSezione.update(id, {
             sezioni_permesse: sezioni,
             azioni: pulita,
+            limiti_giornata: limiti,
           });
         } else {
           await base44.entities.PermessoSezione.create({
             ruolo: ruolo.key,
             sezioni_permesse: sezioni,
             azioni: pulita,
+            limiti_giornata: limiti,
           });
         }
       }
@@ -102,6 +129,11 @@ export default function MatriceRuoli() {
         Per ogni ruolo scegli quali sezioni vede e cosa può fare: vedere, aggiungere,
         modificare, eliminare. L'ospite parte in sola lettura. Le eccezioni per una
         singola persona si impostano dalla sua scheda.
+      </p>
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        L'orologio accanto alla matita riguarda solo Rapportino e Timbratura: acceso
+        limita la modifica entro la giornata del record, spento la lascia sempre
+        possibile.
       </p>
 
       {RUOLI.map((r) => {
@@ -145,6 +177,14 @@ export default function MatriceRuoli() {
                       azioni={azioni}
                       disabled={bloccato || s.adminOnly}
                       onToggle={(azione) => toggle(r.key, s.key, azione)}
+                      dopoModifica={
+                        !bloccato && SEZIONI_LIMITE_GIORNATA.includes(s.key) && azioni.includes("modificare") ? (
+                          <LimiteGiornataToggle
+                            attivo={limiteGiornataRuolo(matrici[r.key].limiti, s.key)}
+                            onClick={() => toggleLimite(r.key, s.key)}
+                          />
+                        ) : null
+                      }
                     />
                   </div>
                 );

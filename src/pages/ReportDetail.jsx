@@ -20,6 +20,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { usePermessi } from "@/hooks/usePermessi";
 
 export default function ReportDetail() {
   const navigate = useNavigate();
@@ -82,8 +83,10 @@ export default function ReportDetail() {
     window.addEventListener('focus', aggiorna);
     return () => { clearInterval(timer); window.removeEventListener('focus', aggiorna); };
   }, []);
-  const canEdit = modificaRapportino(report, currentUser, adesso);
-  const mostraScadenza = report?.stato === 'inviato' && !isAdmin && autoreRapportino(report, currentUser);
+  const { limiteGiornata } = usePermessi();
+  const entroGiornata = limiteGiornata("rapportini");
+  const canEdit = modificaRapportino(report, currentUser, adesso, entroGiornata);
+  const mostraScadenza = entroGiornata && report?.stato === 'inviato' && !isAdmin && autoreRapportino(report, currentUser);
   // Classificazione spostamenti secondo la regola delle 8 ore (calcolo giornaliero)
   const { data: classificazione } = useClassificazioneSpostamento(report?.user_email, report?.data);
   const spoTipo = classificazione?.spostamentoTipo;
