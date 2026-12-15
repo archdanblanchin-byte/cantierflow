@@ -15,11 +15,38 @@ async function chiama(body) {
   return dati;
 }
 
-// Restituisce { cantieri, programmazioni, supervisori, impostazioni, revisione }
-export const caricaCronoprogramma = () => chiama({ mode: 'read' });
+// WorkFlow usa nomi di campo diversi dai nostri: qui si traducono in entrambe
+// le direzioni, così l'interfaccia resta identica e i dati restano coerenti.
+const daHub = (c) => ({
+  ...c,
+  persone: c.num_persone,
+  ore_giornaliere: c.ore_giornaliere_persona,
+  data_confermata: c.confermato === true,
+});
+
+const perHub = (c) => {
+  const {
+    persone, ore_giornaliere, data_confermata,
+    num_persone, ore_giornaliere_persona, confermato, ...resto
+  } = c;
+  return {
+    ...resto,
+    num_persone: Number(persone ?? num_persone) || 0,
+    ore_giornaliere_persona: Number(ore_giornaliere ?? ore_giornaliere_persona) || 0,
+    confermato: data_confermata === true || confermato === true,
+  };
+};
+
+// Restituisce { cantieri, programmazioni, supervisori, conteggi }
+export const caricaCronoprogramma = async () => {
+  const dati = await chiama({ mode: 'read' });
+  return { ...dati, cantieri: (dati.cantieri || []).map(daHub) };
+};
 
 const senzaMetadati = (record) => {
-  const { id, created_date, updated_date, created_by_id, piano, ...campi } = record;
+  const {
+    id, created_date, updated_date, created_by_id, created_by, is_sample, piano, ...campi
+  } = record;
   return campi;
 };
 
@@ -30,10 +57,10 @@ export const salvaCantiere = (cantiere) =>
         operazione: 'update',
         entita: 'cantiere',
         id: cantiere.id,
-        data: senzaMetadati(cantiere),
+        data: perHub(senzaMetadati(cantiere)),
         atteso_updated_date: cantiere.updated_date,
       })
-    : chiama({ mode: 'write', operazione: 'create', entita: 'cantiere', data: senzaMetadati(cantiere) });
+    : chiama({ mode: 'write', operazione: 'create', entita: 'cantiere', data: perHub(senzaMetadati(cantiere)) });
 
 export const eliminaCantiere = (id) =>
   chiama({ mode: 'write', operazione: 'delete', entita: 'cantiere', id });
@@ -52,6 +79,3 @@ export const salvaSupervisore = (supervisore) =>
 
 export const eliminaSupervisore = (id) =>
   chiama({ mode: 'write', operazione: 'delete', entita: 'supervisore', id });
-
-export const salvaImpostazione = (chiave, valore) =>
-  chiama({ mode: 'write', operazione: 'create', entita: 'impostazione', data: { chiave, valore: String(valore) } });

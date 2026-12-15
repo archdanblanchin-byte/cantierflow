@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import { conPiano, occupazione, fmt } from "@/lib/cronoCalc";
-import { caricaCronoprogramma, salvaCantiere, eliminaCantiere, salvaImpostazione } from "@/lib/cronoSync";
+import { caricaCronoprogramma, salvaCantiere, eliminaCantiere } from "@/lib/cronoSync";
 import CronoToolbar from "@/components/cronoprogramma/CronoToolbar";
 import CronoGantt from "@/components/cronoprogramma/CronoGantt";
 import CronoCalendario from "@/components/cronoprogramma/CronoCalendario";
@@ -33,15 +33,28 @@ export default function Cronoprogramma() {
   const grezzi = useMemo(() => dati?.cantieri || [], [dati]);
   const supervisori = useMemo(() => dati?.supervisori || [], [dati]);
 
-  // Max dipendenti salvato nelle impostazioni condivise
+  // Max dipendenti: il cronoprogramma non conserva impostazioni, quindi resta
+  // salvato nelle impostazioni di questa app.
+  const { data: impostazioniApp = [] } = useQuery({
+    queryKey: ["impostazioni-app"],
+    queryFn: () => base44.entities.ImpostazioneApp.list(),
+  });
+  const recordMaxDip = impostazioniApp.find((i) => i.chiave === "cronoprogramma_max_dipendenti");
   const maxDipInizializzato = useRef(false);
   useEffect(() => {
-    const v = Number(dati?.impostazioni?.cronoprogramma_max_dipendenti);
+    const v = Number(recordMaxDip?.valore);
     if (v > 0) setMaxDip(v);
-  }, [dati]);
+  }, [recordMaxDip?.id]);
   useEffect(() => {
     if (!maxDipInizializzato.current) { maxDipInizializzato.current = true; return; }
-    const t = setTimeout(() => { salvaImpostazione("cronoprogramma_max_dipendenti", maxDip).catch(() => {}); }, 800);
+    const t = setTimeout(() => {
+      const salvataggio = recordMaxDip
+        ? base44.entities.ImpostazioneApp.update(recordMaxDip.id, { valore: String(maxDip) })
+        : base44.entities.ImpostazioneApp.create({ chiave: "cronoprogramma_max_dipendenti", valore: String(maxDip) });
+      salvataggio
+        .then(() => qc.invalidateQueries({ queryKey: ["impostazioni-app"] }))
+        .catch(() => {});
+    }, 800);
     return () => clearTimeout(t);
   }, [maxDip]);
   const da = fmt(addDays(startOfMonth(cursor), -7));
