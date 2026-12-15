@@ -4,11 +4,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Sun, CloudRain, Trash2, CheckSquare, X } from "lucide-react";
+import { ArrowLeft, Plus, Sun, CloudRain, Trash2, CheckSquare, X, Copy } from "lucide-react";
 import { toast } from "sonner";
 import ProgrammazioneCard from "@/components/programmazione/ProgrammazioneCard";
 import ProgrammazioneFormDialog from "@/components/programmazione/ProgrammazioneFormDialog";
 import WeekDateStrip from "@/components/programmazione/WeekDateStrip";
+import DuplicaProgrammazioneDialog from "@/components/programmazione/DuplicaProgrammazioneDialog";
 import { usePermessi } from "@/hooks/usePermessi";
 
 export default function Programmazione() {
@@ -20,6 +21,7 @@ export default function Programmazione() {
   const domani = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const [dataSelezionata, setDataSelezionata] = useState(domani);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [duplicaOpen, setDuplicaOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const { isGestore } = usePermessi();
   const [selectMode, setSelectMode] = useState(false);
@@ -139,6 +141,17 @@ export default function Programmazione() {
               <CheckSquare className="w-4 h-4" />
             </Button>
           )}
+          {isGestore && !selectMode && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setDuplicaOpen(true)}
+              disabled={programmi.length === 0}
+              title="Duplica la giornata nei giorni successivi"
+            >
+              <Copy className="w-4 h-4" />
+            </Button>
+          )}
           <Button className="gap-2" onClick={handleNew}>
             <Plus className="w-4 h-4" />Nuova
           </Button>
@@ -192,6 +205,14 @@ export default function Programmazione() {
         onSaved={reload}
         editing={editing}
         defaultData={dataSelezionata}
+      />
+
+      <DuplicaProgrammazioneDialog
+        open={duplicaOpen}
+        onClose={() => setDuplicaOpen(false)}
+        dataOrigine={dataSelezionata}
+        programmi={programmi}
+        onDone={reload}
       />
     </div>
   );

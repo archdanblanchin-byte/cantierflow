@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ProgrammazioneCalendarButton from "./ProgrammazioneCalendarButton";
 
 const GIORNI_PIENI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const GIORNI_BREVI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
@@ -135,6 +136,8 @@ export default function WeekDateStrip({ value, onChange, dir, onDir }) {
         >
           <ChevronRight className="w-5 h-5" />
         </Button>
+
+        <ProgrammazioneCalendarButton value={value} onChange={onChange} onDir={onDir} />
 
         <input
           ref={inputRef}
