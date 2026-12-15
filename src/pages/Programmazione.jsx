@@ -22,6 +22,7 @@ export default function Programmazione() {
   const [dataSelezionata, setDataSelezionata] = useState(domani);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [duplicaOpen, setDuplicaOpen] = useState(false);
+  const [duplicaCantiere, setDuplicaCantiere] = useState(null);
   const [editing, setEditing] = useState(null);
   const { isGestore } = usePermessi();
   const [selectMode, setSelectMode] = useState(false);
@@ -44,6 +45,9 @@ export default function Programmazione() {
 
   const handleNew = () => { setEditing(null); setDialogOpen(true); };
   const handleEdit = (item) => { setEditing(item); setDialogOpen(true); };
+  const handleDuplicate = (item) => { setDuplicaCantiere(item.cantiere_id || null); setDuplicaOpen(true); };
+  const apriDuplicaGiornata = () => { setDuplicaCantiere(null); setDuplicaOpen(true); };
+  const chiudiDuplica = () => { setDuplicaOpen(false); setDuplicaCantiere(null); };
 
   const handleDelete = async (item) => {
     if (!confirm("Eliminare questa programmazione?")) return;
@@ -116,6 +120,7 @@ export default function Programmazione() {
               onEdit={handleEdit}
               onDelete={handleDelete}
               onPublish={handlePublish}
+              onDuplicate={handleDuplicate}
             />
           ))}
         </div>
@@ -145,7 +150,7 @@ export default function Programmazione() {
             <Button
               variant="outline"
               size="icon"
-              onClick={() => setDuplicaOpen(true)}
+              onClick={apriDuplicaGiornata}
               disabled={programmi.length === 0}
               title="Duplica la giornata nei giorni successivi"
             >
@@ -209,9 +214,10 @@ export default function Programmazione() {
 
       <DuplicaProgrammazioneDialog
         open={duplicaOpen}
-        onClose={() => setDuplicaOpen(false)}
+        onClose={chiudiDuplica}
         dataOrigine={dataSelezionata}
         programmi={programmi}
+        cantiereIniziale={duplicaCantiere}
         onDone={reload}
       />
     </div>

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Truck, Clock, CloudRain, Sun, Pencil, Trash2, Send } from "lucide-react";
+import { Users, Truck, Clock, CloudRain, Sun, Pencil, Trash2, Send, Copy } from "lucide-react";
 import CantiereNoteDot from "./CantiereNoteDot";
 
 const TIPO_META = {
@@ -8,7 +8,7 @@ const TIPO_META = {
   pioggia: { label: "Giornata di pioggia", icon: CloudRain, color: "bg-blue-100 text-blue-700" },
 };
 
-export default function ProgrammazioneCard({ item, onEdit, onDelete, onPublish, canManage, selectable, selected, onToggleSelect, readonly, cantiereNotes, currentUser }) {
+export default function ProgrammazioneCard({ item, onEdit, onDelete, onPublish, onDuplicate, canManage, selectable, selected, onToggleSelect, readonly, cantiereNotes, currentUser }) {
   const meta = TIPO_META[item.tipo_giornata] || TIPO_META.normale;
   const Icon = meta.icon;
 
@@ -78,6 +78,15 @@ export default function ProgrammazioneCard({ item, onEdit, onDelete, onPublish, 
         <div className="mt-3 flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => onEdit?.(item)}>
             <Pencil className="w-3.5 h-3.5" />Modifica
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onDuplicate?.(item)}
+            title="Duplica questo cantiere in altri giorni"
+            className="px-2.5"
+          >
+            <Copy className="w-3.5 h-3.5" />
           </Button>
           {!readonly && item.stato !== "pubblicato" && (
             <Button size="sm" onClick={() => onPublish?.(item)}>

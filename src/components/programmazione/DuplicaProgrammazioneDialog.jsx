@@ -45,7 +45,7 @@ function copiaRecord(p, data) {
   };
 }
 
-export default function DuplicaProgrammazioneDialog({ open, onClose, dataOrigine, programmi = [], onDone }) {
+export default function DuplicaProgrammazioneDialog({ open, onClose, dataOrigine, programmi = [], cantiereIniziale, onDone }) {
   const [ambito, setAmbito] = useState("giornata");
   const [cantiereId, setCantiereId] = useState("");
   const [giorni, setGiorni] = useState(1);
@@ -64,12 +64,12 @@ export default function DuplicaProgrammazioneDialog({ open, onClose, dataOrigine
 
   useEffect(() => {
     if (!open) return;
-    setAmbito("giornata");
-    setCantiereId(cantieri[0]?.id || "");
+    setAmbito(cantiereIniziale ? "cantiere" : "giornata");
+    setCantiereId(cantiereIniziale || cantieri[0]?.id || "");
     setGiorni(1);
     setGestione("aggiungi");
     setSaving(false);
-  }, [open]);
+  }, [open, cantiereIniziale]);
 
   const dateDestinazione = useMemo(() => {
     const base = parseDate(dataOrigine);
