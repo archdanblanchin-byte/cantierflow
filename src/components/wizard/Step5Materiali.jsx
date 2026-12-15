@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import MaterialeCombobox from "@/components/wizard/MaterialeCombobox";
 import { Plus, Trash2, Package } from "lucide-react";
 import DettaturaRapportino from "@/components/wizard/DettaturaRapportino";
+import InfoHint from "@/components/wizard/InfoHint";
 import NumeroInput from "@/components/wizard/NumeroInput";
 import { Switch } from "@/components/ui/switch";
 
@@ -38,30 +39,33 @@ export default function Step5Materiali({ data, onChange, materialiBase }) {
         <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
           <Package className="w-5 h-5 text-primary" />
         </div>
-        <div>
+        <div className="flex items-center gap-1.5">
           <h2 className="text-lg font-semibold">Aggiungi materiale</h2>
-          <p className="text-sm text-muted-foreground">Scegli come aggiungere i materiali utilizzati durante la giornata.</p>
+          <InfoHint title="Cosa segnare per ogni materiale">
+            <p>
+              Scegli come aggiungere i materiali: <strong>Manuale</strong> una riga alla volta, oppure{" "}
+              <strong>Dettatura</strong> parlando.
+            </p>
+            <p>
+              Con la dettatura puoi dettare nuovi materiali, correggere quantità o chiedere di rimuovere una voce.
+            </p>
+            <ul className="list-disc pl-4 space-y-0.5">
+              <li><span className="font-medium text-foreground">Materiale</span>: cosa è stato usato (es. pittura bianca opaca, malta fine).</li>
+              <li><span className="font-medium text-foreground">Quantità</span>: quanto ne è stato usato (es. 3, 0,5).</li>
+              <li><span className="font-medium text-foreground">Unità / tipo di confezione</span>: secchio, sacco, tanica, kg, m, pz…</li>
+              <li><span className="font-medium text-foreground">Provenienza</span>: dove l'avete preso — fornitore o magazzino (capannone).</li>
+            </ul>
+          </InfoHint>
         </div>
       </div>
 
-      {/* Controlli di inserimento — uno dopo l'altro, sopra l'elenco */}
-      <div className="flex flex-col gap-2 sticky top-0 z-10 -mx-1 px-1 py-1 bg-background/95 backdrop-blur">
-        <Button onClick={addMateriale} className="gap-2 h-11 w-full justify-center bg-primary/90 hover:bg-primary">
+      {/* Controlli di inserimento — manuale e dettatura affiancati */}
+      <div className="flex gap-2 sticky top-0 z-10 -mx-1 px-1 py-1 bg-background/95 backdrop-blur">
+        <Button onClick={addMateriale} className="flex-1 gap-2 h-11 justify-center bg-primary/90 hover:bg-primary">
           <Plus className="w-4 h-4" />
-          Manualmente
+          Manuale
         </Button>
-        <DettaturaRapportino materiale righe={materiali} catalogo={materialiBase} onConfirm={(righe) => onChange({ materiali: righe })} />
-      </div>
-
-      {/* Istruzioni di compilazione */}
-      <div className="rounded-xl border border-border bg-muted/30 p-3 text-[12px] text-muted-foreground space-y-1.5">
-        <p className="font-semibold text-foreground">Cosa segnare per ogni materiale</p>
-        <ul className="list-disc pl-4 space-y-0.5">
-          <li><span className="font-medium text-foreground">Materiale</span>: cosa è stato usato (es. pittura bianca opaca, malta fine).</li>
-          <li><span className="font-medium text-foreground">Quantità</span>: quanto ne è stato usato (es. 3, 0,5).</li>
-          <li><span className="font-medium text-foreground">Unità / tipo di confezione</span>: secchio, sacco, tanica, kg, m, pz…</li>
-          <li><span className="font-medium text-foreground">Provenienza</span>: dove l'avete preso — fornitore o magazzino (capannone).</li>
-        </ul>
+        <DettaturaRapportino compatto materiale righe={materiali} catalogo={materialiBase} onConfirm={(righe) => onChange({ materiali: righe })} />
       </div>
 
       {materiali.map((mat, i) => (

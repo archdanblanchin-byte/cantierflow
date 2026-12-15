@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import SheetSelect from "@/components/ui/sheet-select";
 import DinamicaSelect from "@/components/DinamicaSelect";
 import OreInput from "@/components/wizard/OreInput";
+import InfoHint from "@/components/wizard/InfoHint";
 import { fmtOre } from "@/lib/timbratureUtils";
 import { cn } from "@/lib/utils";
 import {
@@ -21,7 +22,6 @@ export default function SquadraCompatta({ data, onChange, collaboratoriList = []
 
   const collaboratori = data.collaboratori || [];
   const oreTotali = data.ore_totali_squadra ?? 0;
-  const totale = collaboratori.reduce((s, c) => s + (c.ore_lavorate || 0), 0);
 
   const updateCollab = (index, updates) => {
     const updated = [...collaboratori];
@@ -72,9 +72,12 @@ export default function SquadraCompatta({ data, onChange, collaboratoriList = []
         <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
           <Users className="w-5 h-5 text-primary" />
         </div>
-        <div>
+        <div className="flex items-center gap-1.5">
           <h2 className="text-lg font-semibold">Squadra</h2>
-          <p className="text-sm text-muted-foreground">Presenze e ore rilevate dalle timbrature</p>
+          <InfoHint title="Squadra e ore">
+            <p>Presenze e ore arrivano dalle timbrature: controlla solo le anomalie e le dinamiche particolari.</p>
+            <p>Tocca una persona per vedere ingresso, uscita, pausa e spostamenti.</p>
+          </InfoHint>
         </div>
       </div>
 
@@ -276,11 +279,6 @@ export default function SquadraCompatta({ data, onChange, collaboratoriList = []
         </div>
       )}
 
-      {collaboratori.length > 0 && (
-        <p className="text-[11px] text-muted-foreground">
-          Totale ore lavoratori: <strong>{fmtOre(totale)}</strong>. Le presenze arrivano dalle timbrature: controlla solo le anomalie e le dinamiche particolari.
-        </p>
-      )}
     </div>
   );
 }

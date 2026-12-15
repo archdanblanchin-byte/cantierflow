@@ -4,10 +4,12 @@ import { Textarea } from "@/components/ui/textarea";
 import SheetSelect from "@/components/ui/sheet-select";
 import { Button } from "@/components/ui/button";
 import {
-  Plus, Trash2, Wrench, AlertCircle, CheckCircle2, AlertTriangle, Users, Zap,
+  Plus, Trash2, Wrench, Users, Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DettaturaRapportino from "@/components/wizard/DettaturaRapportino";
+import InfoHint from "@/components/wizard/InfoHint";
+import QuadroOre from "@/components/wizard/QuadroOre";
 import OreInput from "@/components/wizard/OreInput";
 import NumeroInput from "@/components/wizard/NumeroInput";
 import NuovaLavorazioneDialog from "@/components/wizard/NuovaLavorazioneDialog";
@@ -157,10 +159,6 @@ export default function Step3Lavorazioni({ data, onChange, tipiLavorazione }) {
   const minutiEsatti = Math.round(oreLavoratori * 60) % 5 !== 0;
   const oreExtra = items.filter((i) => i.extra).reduce((s, l) => s + (l.ore || 0), 0);
   const oreNormali = items.filter((i) => !i.extra).reduce((s, l) => s + (l.ore || 0), 0);
-  const delta = oreLavoratori - oreExtra - oreNormali;
-  const isValid = Math.abs(delta) < 0.01;
-  const isSforato = delta < -0.01;
-  const isMancante = delta > 0.01;
 
   return (
     <div className="space-y-4">
@@ -168,22 +166,36 @@ export default function Step3Lavorazioni({ data, onChange, tipiLavorazione }) {
         <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
           <Wrench className="w-5 h-5 text-primary" />
         </div>
-        <div>
+        <div className="flex items-center gap-1.5">
           <h2 className="text-lg font-semibold">Aggiungere lavorazione</h2>
-          <p className="text-sm text-muted-foreground">
-            Scegli come aggiungere le lavorazioni della giornata. Se una è extra (concordata fuori preventivo), attiva il pulsante «Extra» in alto a destra della riga.
-          </p>
+          <InfoHint title="Come aggiungere le lavorazioni">
+            <p>
+              Scegli come aggiungere le lavorazioni della giornata: <strong>Manuale</strong> una riga alla volta,
+              oppure <strong>Dettatura</strong> parlando.
+            </p>
+            <p>
+              Con la dettatura puoi aggiungere, correggere o rimuovere voci. Per assegnare il residuo di’ per
+              esempio: «Le ore che restano vanno alla demolizione».
+            </p>
+            <p>
+              Se una lavorazione è extra (concordata fuori preventivo), attiva il pulsante «Extra» in alto a destra
+              della riga.
+            </p>
+          </InfoHint>
         </div>
       </div>
 
-      {/* Controlli di inserimento — sempre in alto, uno dopo l'altro, sopra l'elenco */}
-      <div className="flex flex-col gap-2 sticky top-0 z-10 -mx-1 px-1 py-1 bg-background/95 backdrop-blur">
-        <Button onClick={addLavorazione} className="gap-2 h-11 w-full justify-center bg-primary/90 hover:bg-primary">
+      {/* Controlli di inserimento — manuale e dettatura affiancati */}
+      <div className="flex gap-2 sticky top-0 z-10 -mx-1 px-1 py-1 bg-background/95 backdrop-blur">
+        <Button onClick={addLavorazione} className="flex-1 gap-2 h-11 justify-center bg-primary/90 hover:bg-primary">
           <Plus className="w-4 h-4" />
-          Manualmente
+          Manuale
         </Button>
-        <DettaturaRapportino righe={items} catalogo={catalogo} oreSquadra={oreLavoratori} onConfirm={commit} />
+        <DettaturaRapportino compatto righe={items} catalogo={catalogo} oreSquadra={oreLavoratori} onConfirm={commit} />
       </div>
+
+      {/* Ore residue in primo piano, dettaglio apribile */}
+      <QuadroOre oreLavoratori={oreLavoratori} oreExtra={oreExtra} oreNormali={oreNormali} />
 
       <div className="space-y-3">
         {items.map((lav, i) => {
@@ -353,46 +365,6 @@ export default function Step3Lavorazioni({ data, onChange, tipiLavorazione }) {
         />
       </div>
 
-      {/* Quadro ore */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="px-4 py-2 bg-muted/40 border-b border-border">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quadro ore</span>
-        </div>
-        <div className="divide-y divide-border">
-          <div className="flex justify-between items-center px-4 py-2 text-sm">
-            <span className="text-muted-foreground">Ore lavoratori</span>
-            <span className="font-semibold">{fmtH(oreLavoratori)}</span>
-          </div>
-          <div className="flex justify-between items-center px-4 py-2 text-sm">
-            <span className="text-muted-foreground">− Ore extra</span>
-            <span className="font-semibold text-amber-600">−{fmtH(oreExtra)}</span>
-          </div>
-          <div className="flex justify-between items-center px-4 py-2 text-sm">
-            <span className="text-muted-foreground">− Ore preventivate</span>
-            <span className="font-semibold text-primary">−{fmtH(oreNormali)}</span>
-          </div>
-          <div
-            className={cn(
-              "flex justify-between items-center px-4 py-3 text-sm font-bold border-t-2",
-              isValid && "border-green-300 bg-green-50 text-green-800",
-              isMancante && "border-amber-300 bg-amber-50 text-amber-800",
-              isSforato && "border-red-300 bg-red-50 text-red-700"
-            )}
-          >
-            <div className="flex items-center gap-2">
-              {isValid && <CheckCircle2 className="w-4 h-4" />}
-              {isMancante && <AlertTriangle className="w-4 h-4" />}
-              {isSforato && <AlertCircle className="w-4 h-4" />}
-              <span>
-                {isValid && "In pareggio"}
-                {isMancante && `Mancano ${fmtH(Math.abs(delta))}`}
-                {isSforato && `Sforato di ${fmtH(Math.abs(delta))}`}
-              </span>
-            </div>
-            <span>= {delta < 0 ? "−" : ""}{fmtH(Math.abs(delta))}</span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

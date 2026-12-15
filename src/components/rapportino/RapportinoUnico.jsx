@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import SheetSelect from "@/components/ui/sheet-select";
-import { Plus, Package, AlertTriangle } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import RapportinoHeader from "@/components/rapportino/RapportinoHeader";
 import QuickActions from "@/components/rapportino/QuickActions";
@@ -44,7 +44,6 @@ export default function RapportinoUnico({
   const [pannello, setPannello] = useState(null);
   const [cambiaCantiere, setCambiaCantiere] = useState(false);
   const [showNewCantiere, setShowNewCantiere] = useState(false);
-  const [materialiVisibili, setMaterialiVisibili] = useState(false);
   const [active, setActive] = useState(0);
   const sezioni = useRef({});
 
@@ -80,8 +79,6 @@ export default function RapportinoUnico({
       (data.macchinari || []).length +
       (data.attrezzi || []).length,
   };
-
-  const materialiAperti = materialiVisibili || (data.materiali || []).length > 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -189,20 +186,9 @@ export default function RapportinoUnico({
           <Step3Lavorazioni data={data} onChange={onChange} tipiLavorazione={tipiLavorazione} />
         </section>
 
-        {/* Materiali — visibili solo se servono */}
+        {/* Materiali */}
         <section ref={(el) => { sezioni.current.materiali = el; }} className="scroll-mt-32 space-y-3">
-          {materialiAperti ? (
-            <Step5Materiali data={data} onChange={onChange} materialiBase={materialiBase} />
-          ) : (
-            <Button
-              variant="outline"
-              className="w-full h-12 gap-2 border-dashed"
-              onClick={() => setMaterialiVisibili(true)}
-            >
-              <Package className="w-4 h-4" />
-              Aggiungi materiali utilizzati
-            </Button>
-          )}
+          <Step5Materiali data={data} onChange={onChange} materialiBase={materialiBase} />
         </section>
 
         {/* Riepilogo */}

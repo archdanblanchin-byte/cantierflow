@@ -8,6 +8,7 @@ import {
 import { fmtOre } from "@/lib/timbratureUtils";
 import { useClassificazioneSpostamento } from "@/hooks/useClassificazioneSpostamento";
 import NotaSpostamentoLavorativo from "@/components/timbrature/NotaSpostamentoLavorativo";
+import InfoHint from "@/components/wizard/InfoHint";
 
 function Section({ icon: Icon, title, children }) {
   return (
@@ -48,9 +49,12 @@ export default function Step6Riepilogo({ data }) {
         <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
           <FileText className="w-5 h-5 text-primary" />
         </div>
-        <div>
+        <div className="flex items-center gap-1.5">
           <h2 className="text-lg font-semibold">Riepilogo</h2>
-          <p className="text-sm text-muted-foreground">Verifica tutti i dati prima dell'invio</p>
+          <InfoHint title="Prima dell'invio">
+            <p>Verifica tutti i dati del rapportino: cantiere, squadra, lavorazioni e materiali.</p>
+            <p>Il pulsante «Invia» resta bloccato finché le ore dei lavoratori non sono tutte assegnate alle lavorazioni.</p>
+          </InfoHint>
         </div>
       </div>
 

@@ -8,7 +8,7 @@ import RecordingIndicator from '@/components/wizard/RecordingIndicator';
 import RevisioneAudioDialog from '@/components/wizard/RevisioneAudioDialog';
 import { preparaModifiche } from '@/components/wizard/modificheVocali';
 
-export default function DettaturaRapportino({ righe, catalogo = [], materiale = false, oreSquadra, onConfirm }) {
+export default function DettaturaRapportino({ righe, catalogo = [], materiale = false, oreSquadra, onConfirm, compatto = false }) {
   const [proposta, setProposta] = useState(null);
   const ultima = useRef(null);
   ultima.current = { righe, catalogo, oreSquadra };
@@ -30,10 +30,12 @@ export default function DettaturaRapportino({ righe, catalogo = [], materiale = 
     setProposta(null);
   };
   return <>
-    <Button type="button" variant={stato === 'registrazione' ? 'destructive' : 'default'} className="h-11 w-full gap-2" onClick={stato === 'registrazione' ? ferma : avvia} disabled={stato === 'elaborazione'}>
-      {stato === 'registrazione' ? <><Square className="h-4 w-4" /> Ferma e rivedi <RecordingIndicator seconds={secondi} fmt={tempoVocale} /></> : stato === 'elaborazione' ? <><Loader2 className="h-4 w-4 animate-spin" /> Elaborazione…</> : <><Mic className="h-4 w-4" /> {righe.length ? 'Detta aggiunte o correzioni' : 'Registrazione vocale'}</>}
+    <Button type="button" variant={stato === 'registrazione' ? 'destructive' : 'default'} className={`h-11 ${compatto ? 'flex-1' : 'w-full'} gap-2`} onClick={stato === 'registrazione' ? ferma : avvia} disabled={stato === 'elaborazione'}>
+      {stato === 'registrazione' ? <><Square className="h-4 w-4" /> {compatto ? 'Ferma' : 'Ferma e rivedi'} <RecordingIndicator seconds={secondi} fmt={tempoVocale} /></> : stato === 'elaborazione' ? <><Loader2 className="h-4 w-4 animate-spin" /> Elaborazione…</> : <><Mic className="h-4 w-4" /> {compatto ? 'Dettatura' : righe.length ? 'Detta aggiunte o correzioni' : 'Registrazione vocale'}</>}
     </Button>
-    <p className="text-xs text-muted-foreground">{materiale ? 'Puoi dettare nuovi materiali, correggere quantità o chiedere di rimuovere una voce.' : 'Puoi aggiungere, correggere o rimuovere voci. Per assegnare il residuo, di’ per esempio: «Le ore che restano vanno alla demolizione».'}</p>
+    {!compatto && (
+      <p className="text-xs text-muted-foreground">{materiale ? 'Puoi dettare nuovi materiali, correggere quantità o chiedere di rimuovere una voce.' : 'Puoi aggiungere, correggere o rimuovere voci. Per assegnare il residuo, di’ per esempio: «Le ore che restano vanno alla demolizione».'}</p>
+    )}
     <RevisioneAudioDialog proposta={proposta} materiale={materiale} onClose={() => setProposta(null)} onConfirm={conferma} />
   </>;
 }
