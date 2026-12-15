@@ -104,7 +104,9 @@ export default function PersonaSheet({ persona, onClose }) {
       if (persona.utente) {
         const patch = {};
         if (nome.trim() && nome.trim() !== persona.utente.full_name) patch.full_name = nome.trim();
-        if (ruolo !== persona.utente.role) patch.role = ruolo;
+        const ruoloOriginale =
+          !persona.utente.role || persona.utente.role === "user" ? "collaboratore" : persona.utente.role;
+        if (ruolo !== ruoloOriginale) patch.role = ruolo;
         const attualeMagazzino = persona.utente.permessi_extra === "inventario";
         if (magazzino !== attualeMagazzino) patch.permessi_extra = magazzino ? "inventario" : "";
         if (Object.keys(patch).length > 0) {

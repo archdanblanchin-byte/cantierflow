@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Users, ShieldCheck, Route, MapPin } from "lucide-react";
+import { ArrowLeft, Users, Route, MapPin } from "lucide-react";
 import ConfigurazioneTrasfertaPage from "@/components/anagrafe/ConfigurazioneTrasfertaPage";
 
 const SEZIONI = [
-  { key: "utenti", label: "Utenti", icon: Users, color: "bg-slate-700", link: "/utenti" },
-  { key: "access_control", label: "Access Control", icon: ShieldCheck, color: "bg-teal-500", link: "/permessi" },
+  { key: "utenti", label: "Utenti e accessi", icon: Users, color: "bg-slate-700", link: "/utenti" },
   { key: "trasferte", label: "Trasferte", icon: Route, color: "bg-orange-500", link: "/trasferte" },
   { key: "centro_operativo", label: "Centro Operativo", icon: MapPin, color: "bg-red-500" },
 ];

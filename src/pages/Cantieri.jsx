@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
+import { usePermessi } from "@/hooks/usePermessi";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,8 +42,10 @@ export default function Cantieri() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const ruolo = user?.role === "user" ? "collaboratore" : user?.role;
+  const { puo } = usePermessi();
   const canManage = ruolo === "admin" || ruolo === "responsabile_tecnico";
   const isAdmin = ruolo === "admin";
+  const puoAggiungere = puo("cantieri", "creare");
   const qc = useQueryClient();
   const [tab, setTab] = useState("aperto");
   const [query, setQuery] = useState("");
@@ -142,12 +145,14 @@ export default function Cantieri() {
                 <p className="text-xs text-muted-foreground">Gestione cantieri</p>
               </div>
             </div>
-            <Link to="/cantieri/nuovo">
-              <Button className="gap-2 shadow-md shadow-primary/20">
-                <Plus className="w-4 h-4" />
-                Aggiungi
-              </Button>
-            </Link>
+            {puoAggiungere && (
+              <Link to="/cantieri/nuovo">
+                <Button className="gap-2 shadow-md shadow-primary/20">
+                  <Plus className="w-4 h-4" />
+                  Aggiungi
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
 

@@ -20,9 +20,8 @@ import Placeholder from './pages/Placeholder';
 import FotoPage from './pages/Foto';
 import EditReport from './pages/EditReport';
 import DashboardTrasferte from './pages/DashboardTrasferte';
-import Permessi from './pages/Permessi';
 import CalendarioPermessi from './pages/CalendarioPermessi';
-import Utenti from './pages/Utenti';
+import UtentiPermessi from './pages/UtentiPermessi';
 import OreLavoratori from './pages/OreLavoratori';
 import Account from './pages/Account';
 import Cronoprogramma from './pages/Cronoprogramma';
@@ -114,11 +113,11 @@ const AuthenticatedApp = () => {
       <Route path="/strumenti/misurazioni/:id" element={<MisurazioniWorkspace />} />
       <Route path="/idropulitrice" element={<Placeholder title="Idropulitrice" />} />
       <Route path="/ristorante" element={<Placeholder title="Ristorante" />} />
-      <Route path="/permessi" element={<Permessi />} />
+      <Route path="/permessi" element={<UtentiPermessi initialTab="matrice" />} />
       <Route path="/permessi-ferie" element={<CalendarioPermessi />} />
       <Route path="/impostazioni" element={<Impostazioni />} />
       <Route path="/uso-furgoni" element={<UsoFurgoni />} />
-      <Route path="/utenti" element={<Utenti />} />
+      <Route path="/utenti" element={<UtentiPermessi />} />
       <Route path="/ore-lavoratori" element={<OreLavoratori />} />
       <Route path="/timbratura" element={<TabLayout />} />
       <Route path="/storico-timbrature" element={<StoricoTimbrature />} />

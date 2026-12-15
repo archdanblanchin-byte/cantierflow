@@ -60,7 +60,7 @@ export default function ListaPersone() {
         tipo: "utente",
         nome: u.full_name || override?.nome || u.email,
         email: u.email || "",
-        ruolo: u.role || "collaboratore",
+        ruolo: !u.role || u.role === "user" ? "collaboratore" : u.role,
         utente: u,
         override,
         collaboratore: null,
