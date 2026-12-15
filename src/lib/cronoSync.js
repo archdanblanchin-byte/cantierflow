@@ -5,7 +5,13 @@ import { base44 } from '@/api/base44Client';
 async function chiama(body) {
   const res = await base44.functions.invoke('crono_api', body);
   const dati = res.data;
-  if (dati?.error) throw new Error(dati?.detail?.error || dati.error);
+  if (dati?.error) {
+    const dettaglio = String(dati?.detail?.error || dati.error);
+    if (/x-api-key/i.test(dettaglio)) {
+      throw new Error('chiave di collegamento non valida (CRONO_API_KEY diversa da quella di WorkFlow)');
+    }
+    throw new Error(dettaglio);
+  }
   return dati;
 }
 
