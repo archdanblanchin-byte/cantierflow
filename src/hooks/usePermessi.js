@@ -42,10 +42,15 @@ export function usePermessi() {
   // Nome visualizzato scelto dall'amministratore
   const nome = profilo?.nome || user?.full_name || "";
 
+  // La matrice dei ruoli si aggiorna da sola: le modifiche fatte
+  // dall'amministratore arrivano anche a chi ha l'app già aperta.
   const { data: permessiRaw = [], isLoading } = useQuery({
     queryKey: ["permessi-sezione"],
     queryFn: () => base44.entities.PermessoSezione.list(),
     enabled: !!user,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 60000,
   });
 
   const effettivi = useMemo(() => {

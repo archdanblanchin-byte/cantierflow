@@ -20,6 +20,7 @@ import { it } from "date-fns/locale";
 import { getPosizione, getCapannone, valutaPosizione, kmTraCantieri, STEP_CONFIG, fmtOre } from "@/lib/timbratureUtils";
 import { calcolaOrePerCantiere, classificaSpostamentiGiornata, minutiScopertiGiornata } from "@/lib/rapportiniFromTimbrature";
 import { getRuoloLabel } from "@/lib/permissions";
+import { usePermessi } from "@/hooks/usePermessi";
 import NewCantiereModal from "@/components/wizard/NewCantiereModal";
 import CantierePickerDialog from "@/components/timbrature/CantierePickerDialog";
 import NotaSpostamentoLavorativo from "@/components/timbrature/NotaSpostamentoLavorativo";
@@ -40,6 +41,8 @@ const canUndo = (t) => {
 export default function Timbratura() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  // Nome e ruolo aggiornati dall'amministratore (arrivano anche sugli altri dispositivi)
+  const { nome: nomeAccesso, ruolo: ruoloAccesso } = usePermessi();
   const [user, setUser] = useState(null);
   const [loadingTipo, setLoadingTipo] = useState(null);
   const [error, setError] = useState(null);
@@ -456,11 +459,11 @@ export default function Timbratura() {
         {user &&
         <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-primary/5 border border-primary/10">
             <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center text-primary text-sm font-bold shrink-0">
-              {user.full_name?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase()}
+              {(nomeAccesso || user.full_name || user.email || "?")[0].toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{user.full_name || user.email}</p>
-              <p className="text-[11px] text-muted-foreground">{getRuoloLabel(user.role)} · {user.email}</p>
+              <p className="text-sm font-medium truncate">{nomeAccesso || user.full_name || user.email}</p>
+              <p className="text-[11px] text-muted-foreground">{getRuoloLabel(ruoloAccesso || user.role)} · {user.email}</p>
             </div>
           </div>
         }

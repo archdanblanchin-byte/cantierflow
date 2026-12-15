@@ -102,9 +102,10 @@ export default function PersonaSheet({ persona, onClose }) {
       }
 
       if (persona.utente) {
-        // Il nome visualizzato resta sull'accesso (PersonaAccesso): il nome del
-        // profilo è un campo della piattaforma e non si può modificare.
+        // Il nome va salvato sia sull'accesso (usato per mostrarlo subito in app)
+        // sia sul profilo, così vale per tutti i dispositivi.
         const patch = {};
+        if (nome.trim() && nome.trim() !== persona.utente.full_name) patch.full_name = nome.trim();
         const ruoloOriginale =
           !persona.utente.role || persona.utente.role === "user" ? "collaboratore" : persona.utente.role;
         if (ruolo !== ruoloOriginale) patch.role = ruolo;
