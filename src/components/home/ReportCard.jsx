@@ -45,9 +45,11 @@ export default function ReportCard({ report }) {
             <span className="flex items-center gap-1">
               <Users className="w-3.5 h-3.5" /> {collCount} collabor.
             </span>
-            <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" /> {report.ore_totali_squadra || 0}h
-            </span>
+            {Number(report.ore_totali_squadra) > 0 && (
+              <span className="flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" /> {Number(report.ore_totali_squadra).toFixed(2)}h
+              </span>
+            )}
             <span>{lavCount} lavoraz.</span>
           </div>
         </div>
