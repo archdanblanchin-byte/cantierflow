@@ -1,5 +1,4 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
-import { waitUntil } from 'base44:runtime';
 
 export default async function(req) {
   try {
@@ -37,25 +36,6 @@ export default async function(req) {
       autore_nome: user.full_name || collaboratore_nome || '—',
       autore_email: user.email || ''
     });
-
-    // 3. Notifica email agli amministratori (non bloccante)
-    waitUntil((async () => {
-      try {
-        const users = await base44.asServiceRole.entities.User.list();
-        const adminEmails = users.filter(u => u.role === 'admin').map(u => u.email).filter(Boolean);
-        const subject = `Nuovo uso furgone: ${furgone_nome || 'furgone'}`;
-        const bodyText = `Il collaboratore ${collaboratore_nome || user.full_name || '—'} ha registrato l'uso del furgone "${furgone_nome || '—'}" in data ${data}.\n\nOrario: ${orarioText}\n\nNote/segnalazioni:\n${nota || 'Nessuna'}\n\nRegistrazione a sistema automatica sul registro del furgone.`;
-        for (const email of adminEmails) {
-          await base44.asServiceRole.integrations.Core.SendEmail({
-            to: email,
-            subject,
-            body: bodyText
-          });
-        }
-      } catch (e) {
-        // notifica non bloccante: ignora errori
-      }
-    })());
 
     return Response.json({ ok: true, record });
   } catch (error) {
