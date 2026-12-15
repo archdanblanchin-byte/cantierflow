@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { format } from "date-fns";
+import { useProfiloAccesso } from "@/hooks/usePermessi";
 
 // Determina se l'utente corrente può creare un rapportino MANUALE (senza timbro).
 // - Autorizzazione permanente concessa dall'amministratore (permesso personale).
@@ -19,12 +20,8 @@ export function usePermessoRapportinoManuale() {
     enabled: !!user,
   });
 
-  const { data: accessi = [] } = useQuery({
-    queryKey: ["persona-accesso", (user?.email || "").toLowerCase()],
-    queryFn: () => base44.entities.PersonaAccesso.filter({ email: user.email }),
-    enabled: !!user?.email,
-  });
-  const permanente = (Array.isArray(accessi) ? accessi[0] : null)?.rapportino_manuale === true;
+  const profilo = useProfiloAccesso();
+  const permanente = profilo?.override?.rapportino_manuale === true;
 
   const permessoOggi = (permessi || []).find(
     (p) =>

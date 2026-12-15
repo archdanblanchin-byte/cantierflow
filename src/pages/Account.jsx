@@ -18,7 +18,7 @@ import InstallaAppCard from "@/components/account/InstallaAppCard";
 export default function Account() {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout, navigateToLogin } = useAuth();
-  const { ruolo } = usePermessi();
+  const { ruolo, nome } = usePermessi();
   const { toast } = useToast();
   const [eliminando, setEliminando] = useState(false);
 
@@ -58,10 +58,10 @@ export default function Account() {
           {isAuthenticated && user ? (
             <div className="flex items-center gap-4">
               <div className={`w-14 h-14 rounded-full ${getRuoloColor(user.role)} flex items-center justify-center text-white text-xl font-bold shrink-0`}>
-                {(user.full_name || user.email || "?")[0].toUpperCase()}
+                {(nome || user.email || "?")[0].toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold truncate">{user.full_name || "Senza nome"}</p>
+                <p className="font-semibold truncate">{nome || "Senza nome"}</p>
                 <p className="text-sm text-muted-foreground truncate flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5" /> {user.email}
                 </p>

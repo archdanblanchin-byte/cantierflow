@@ -58,7 +58,7 @@ export default function ListaPersone() {
       lista.push({
         chiave: `utente-${u.id}`,
         tipo: "utente",
-        nome: u.full_name || override?.nome || u.email,
+        nome: override?.nome || u.full_name || u.email,
         email: u.email || "",
         ruolo: !u.role || u.role === "user" ? "collaboratore" : u.role,
         utente: u,
@@ -111,7 +111,7 @@ export default function ListaPersone() {
   }, [persone, cerca]);
 
   const invalida = () => {
-    ["users", "persona-accesso", "permessi-rapportino", "collaboratori"].forEach((k) =>
+    ["users", "persona-accesso", "permessi-rapportino", "collaboratori", "mie-permissioni"].forEach((k) =>
       queryClient.invalidateQueries({ queryKey: [k] })
     );
   };

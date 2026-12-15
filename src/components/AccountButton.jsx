@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/AuthContext";
+import { useProfiloAccesso } from "@/hooks/usePermessi";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogOut, User as UserIcon, ChevronDown } from "lucide-react";
 
@@ -10,6 +11,8 @@ export default function AccountButton() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, logout } = useAuth();
+  const profilo = useProfiloAccesso();
+  const nome = profilo?.nome || user?.full_name || "";
 
   const handleLogout = async () => {
     await logout();
@@ -28,7 +31,7 @@ export default function AccountButton() {
     );
   }
 
-  const iniziale = (user.full_name || user.email || "?").charAt(0).toUpperCase();
+  const iniziale = (nome || user.email || "?").charAt(0).toUpperCase();
 
   return (
     <div className="relative">
@@ -40,7 +43,7 @@ export default function AccountButton() {
           {iniziale}
         </span>
         <span className="text-sm font-medium text-foreground hidden sm:inline max-w-[120px] truncate">
-          {user.full_name || user.email}
+          {nome || user.email}
         </span>
         <ChevronDown className="w-4 h-4 text-muted-foreground" />
       </button>
@@ -55,7 +58,7 @@ export default function AccountButton() {
               className="absolute right-0 mt-2 w-56 bg-card border border-border rounded-2xl shadow-lg z-50 p-2"
             >
               <div className="px-3 py-2 border-b border-border mb-1">
-                <p className="text-sm font-medium text-foreground truncate">{user.full_name || "Utente"}</p>
+                <p className="text-sm font-medium text-foreground truncate">{nome || "Utente"}</p>
                 <p className="text-xs text-muted-foreground truncate">{user.email}</p>
               </div>
               <Link

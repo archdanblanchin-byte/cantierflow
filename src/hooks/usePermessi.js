@@ -7,10 +7,28 @@ import {
   matriceRuoloDaRecord, risolviPermessi, AZIONI, limitiRuoloDaRecord, limiteGiornataRuolo,
 } from "@/lib/autorizzazioni";
 
+// Profilo di accesso dell'utente collegato: nome, ruolo e permessi personali.
+// Lo legge il server, così le modifiche fatte dall'amministratore compaiono
+// anche sugli altri dispositivi senza dover uscire e rientrare.
+export function useProfiloAccesso() {
+  const { user } = useAuth();
+  const email = (user?.email || "").toLowerCase();
+  const { data } = useQuery({
+    queryKey: ["mie-permissioni", email],
+    queryFn: async () => (await base44.functions.invoke("mie_permissioni", {})).data,
+    enabled: !!email,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 60000,
+  });
+  return data || null;
+}
+
 export function usePermessi() {
   const { user } = useAuth();
+  const profilo = useProfiloAccesso();
   // La piattaforma assegna il ruolo base "user" agli inviti; l'app lo mappa su "collaboratore"
-  const ruoloRaw = user?.role || "collaboratore";
+  const ruoloRaw = profilo?.ruolo || user?.role || "collaboratore";
   const ruolo = ruoloRaw === "user" ? "collaboratore" : ruoloRaw;
   const isAdmin = ruolo === "admin";
   const isGestore = isAdmin || ruolo === "responsabile_tecnico";
@@ -18,30 +36,11 @@ export function usePermessi() {
 
   // Permesso extra assegnato dall'amministratore: chi lo ha gestisce
   // l'inventario con gli stessi poteri dell'amministratore.
-  // me() non espone sempre i campi personalizzati del record Utente, quindi lo
-  // recuperiamo dal record completo come fallback quando manca.
-  const serveFallback = !!user?.email && !isAdmin && user?.permessi_extra === undefined;
-  const { data: mioRecord } = useQuery({
-    queryKey: ["mio-record", user?.email],
-    queryFn: async () => {
-      try {
-        const res = await base44.entities.User.filter({ email: user.email }, "-created_date", 1, 0);
-        return Array.isArray(res) ? res[0] : null;
-      } catch {
-        return null;
-      }
-    },
-    enabled: serveFallback,
-  });
-  const permessoExtra = mioRecord?.permessi_extra ?? user?.permessi_extra;
-
+  const permessoExtra = profilo?.permessi_extra || user?.permessi_extra;
   // Eccezioni personali assegnate dall'amministratore nella schermata unica
-  const { data: mieiAccessi = [] } = useQuery({
-    queryKey: ["persona-accesso", email],
-    queryFn: () => base44.entities.PersonaAccesso.filter({ email: user.email }),
-    enabled: !!email,
-  });
-  const override = Array.isArray(mieiAccessi) ? mieiAccessi[0] : null;
+  const override = profilo?.override || null;
+  // Nome visualizzato scelto dall'amministratore
+  const nome = profilo?.nome || user?.full_name || "";
 
   const { data: permessiRaw = [], isLoading } = useQuery({
     queryKey: ["permessi-sezione"],
@@ -99,6 +98,7 @@ export function usePermessi() {
 
   return {
     ruolo,
+    nome,
     isAdmin,
     isGestore,
     gestoreInventario,

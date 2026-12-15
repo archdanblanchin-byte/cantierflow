@@ -73,7 +73,7 @@ export default function PersonaSheet({ persona, onClose }) {
   };
 
   const invalida = () => {
-    ["persona-accesso", "users", "collaboratori", "mio-record", "permessi-rapportino"].forEach((k) =>
+    ["persona-accesso", "users", "collaboratori", "mie-permissioni", "permessi-rapportino"].forEach((k) =>
       queryClient.invalidateQueries({ queryKey: [k] })
     );
   };
@@ -102,15 +102,22 @@ export default function PersonaSheet({ persona, onClose }) {
       }
 
       if (persona.utente) {
+        // Il nome visualizzato resta sull'accesso (PersonaAccesso): il nome del
+        // profilo è un campo della piattaforma e non si può modificare.
         const patch = {};
-        if (nome.trim() && nome.trim() !== persona.utente.full_name) patch.full_name = nome.trim();
         const ruoloOriginale =
           !persona.utente.role || persona.utente.role === "user" ? "collaboratore" : persona.utente.role;
         if (ruolo !== ruoloOriginale) patch.role = ruolo;
         const attualeMagazzino = persona.utente.permessi_extra === "inventario";
         if (magazzino !== attualeMagazzino) patch.permessi_extra = magazzino ? "inventario" : "";
         if (Object.keys(patch).length > 0) {
-          await base44.entities.User.update(persona.utente.id, patch);
+          // Il ruolo e il magazzino valgono comunque tramite il permesso personale:
+          // se il profilo non accetta la modifica il salvataggio non si blocca.
+          try {
+            await base44.entities.User.update(persona.utente.id, patch);
+          } catch (err) {
+            console.warn("Aggiornamento profilo non riuscito:", err.message);
+          }
         }
       }
 
