@@ -1,0 +1,107 @@
+{
+  "name": "PersonaAccesso",
+  "type": "object",
+  "properties": {
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "utente",
+        "collaboratore",
+        "ospite"
+      ],
+      "default": "utente",
+      "description": "Se la persona \u00e8 un account dell'app, un collaboratore senza account oppure un ospite"
+    },
+    "nome": {
+      "type": "string",
+      "description": "Nome visualizzato, con formato uniforme (Cognome Nome)"
+    },
+    "email": {
+      "type": "string",
+      "description": "Email della persona. Per gli account coincide con l'email di registrazione."
+    },
+    "ruolo": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "responsabile_tecnico",
+        "capocantiere",
+        "collaboratore",
+        "ospite"
+      ],
+      "description": "Ruolo assegnato alla persona"
+    },
+    "sezioni_extra": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Sezioni visibili in pi\u00f9 rispetto al ruolo"
+    },
+    "sezioni_negate": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Sezioni tolte rispetto al ruolo"
+    },
+    "azioni_extra": {
+      "type": "object",
+      "description": "Azioni concesse in pi\u00f9 rispetto al ruolo: { chiaveSezione: [azioni] }"
+    },
+    "azioni_negate": {
+      "type": "object",
+      "description": "Azioni tolte rispetto al ruolo: { chiaveSezione: [azioni] }"
+    },
+    "magazzino": {
+      "type": "boolean",
+      "default": false,
+      "description": "Gestione completa del magazzino, con gli stessi poteri dell'amministratore"
+    },
+    "rapportino_manuale": {
+      "type": "boolean",
+      "default": false,
+      "description": "Autorizzazione permanente a creare rapportini manuali senza timbro"
+    },
+    "attivo": {
+      "type": "boolean",
+      "default": true
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "nome",
+    "tipo"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

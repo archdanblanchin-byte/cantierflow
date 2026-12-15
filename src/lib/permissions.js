@@ -9,6 +9,7 @@ export const RUOLI = [
   { key: "responsabile_tecnico", label: "Responsabile Tecnico", color: "bg-blue-500", descrizione: "Supervisione tecnica e cantieri" },
   { key: "capocantiere", label: "Capocantiere", color: "bg-green-500", descrizione: "Gestione cantieri e rapportini" },
   { key: "collaboratore", label: "Collaboratore", color: "bg-slate-500", descrizione: "Accesso base" },
+  { key: "ospite", label: "Ospite", color: "bg-violet-500", descrizione: "Sola lettura sulle sezioni abilitate" },
 ];
 
 export const SEZIONI_APP = [
@@ -41,6 +42,7 @@ export const PERMESSI_DEFAULT = {
   responsabile_tecnico: ["strumenti", "sopralluogo", "rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "anagrafe", "inventario", "campioni", "ore_lavoratori", "programmazione", "programma", "cronoprogramma", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti", "checkin"],
   capocantiere: ["strumenti", "sopralluogo", "rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "anagrafe", "inventario", "campioni", "ore_lavoratori", "programmazione", "programma", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti", "checkin"],
   collaboratore: ["rapportini", "timbratura", "cantieri", "archivio_cantieri", "foto", "inventario", "campioni", "permessi_ferie", "uso_furgoni", "note", "task", "workflow", "documenti", "checkin"],
+  ospite: ["cantieri", "archivio_cantieri", "foto", "documenti", "campioni", "note", "checkin"],
 };
 
 export function getRuoloLabel(key) {
