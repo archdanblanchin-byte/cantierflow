@@ -27,6 +27,7 @@ import ConfermaPosizioneDialog from "@/components/timbrature/ConfermaPosizioneDi
 import DomandeGuidaDialog from "@/components/timbrature/DomandeGuidaDialog";
 import NotaGiornataCard from "@/components/timbrature/NotaGiornataCard";
 import SequenzaUfficio from "@/components/timbrature/SequenzaUfficio";
+import InfoHint from "@/components/wizard/InfoHint";
 
 // Finestra di tempo entro cui un utente può annullare/modificare un timbro accidentale (1 ora)
 const UNDO_WINDOW_MS = 60 * 60 * 1000;
@@ -295,16 +296,6 @@ export default function Timbratura() {
     nota: "Lavoro dal capannone per questo cantiere"
   });
 
-  // L'operatore conferma di lavorare per questo cantiere pur essendo fuori
-  // posizione: il timbro si registra con la posizione GPS reale, il cantiere
-  // selezionato resta, e la trasferta si calcola sulla posizione timbrata.
-  const confermaAltroLuogo = () =>
-  registraConfermaPosizione({
-    lavoro_altro_luogo: true,
-    nota: `Timbratura fuori dal cantiere${
-    confermaPosizione?.distanza != null ? ` (${(confermaPosizione.distanza / 1000).toFixed(1)} km)` : ""}`
-  });
-
   const handlePausa = async (tipoEvento) => {
     setLoadingTipo(tipoEvento);
     setError(null);
@@ -565,15 +556,25 @@ export default function Timbratura() {
         <NotaGiornataCard minutiGiornata={!activeSession && timbratureOrd[0]?.tipo_evento === "ingresso" && ultimoTimbro?.tipo_evento === "uscita" && totGiornaliero > 0 ? Math.round(totGiornaliero * 60) : undefined} />
 
         <section aria-labelledby="dettagli-timbratura" className="rounded-lg border bg-card px-4 py-3">
-          <h2 id="dettagli-timbratura" className="text-sm font-medium">Dettagli della timbratura</h2>
+          <div className="flex items-center gap-2">
+            <h2 id="dettagli-timbratura" className="text-sm font-medium">Dettagli della timbratura</h2>
+            <InfoHint title="Dettagli della timbratura" side="bottom">
+              <p>{activeSession
+                ? "Per cambiare cantiere chiudi prima il lavoro."
+                : "Puoi aprire un cantiere alla volta."}</p>
+              <p>Lo spostamento tra un cantiere e il successivo viene calcolato automaticamente.</p>
+            </InfoHint>
+          </div>
           <div className="mt-3 space-y-3">
-          <p className="text-xs text-muted-foreground">{activeSession
-            ? "Per cambiare cantiere chiudi prima il lavoro. Lo spostamento viene calcolato automaticamente."
-            : "Lo spostamento viene calcolato automaticamente tra un cantiere e il successivo."}</p>
         {/* Spostamenti di oggi: minuti e km tra un cantiere e il successivo */}
         {spostamentiOggi.length > 0 &&
         <Card className="p-4 space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Spostamenti di oggi</p>
+            <div className="flex items-center gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Spostamenti di oggi</p>
+              <InfoHint title="Spostamenti di oggi" side="bottom">
+                <p>Lo spostamento è ricavato in automatico tra la chiusura di un cantiere e l'apertura del successivo: non serve timbrarlo.</p>
+              </InfoHint>
+            </div>
             {spostamentiOggi.map((s, i) =>
             <div key={i} className="flex items-center gap-2 text-xs">
                 <Navigation className="w-3.5 h-3.5 text-orange-600 shrink-0" />
@@ -582,9 +583,6 @@ export default function Timbratura() {
                 {s.km != null && <span className="font-semibold text-orange-600">· {s.km} km</span>}
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground">
-              Lo spostamento è ricavato in automatico tra la chiusura di un cantiere e l'apertura del successivo: non serve timbrarlo.
-            </p>
           </Card>
         }
 
@@ -716,26 +714,21 @@ export default function Timbratura() {
         <Card className="p-4 space-y-3 border-primary/30 bg-primary/5">
             <div className="flex items-center gap-2">
               <FileText className="w-4 h-4 text-primary" />
-              <p className="text-sm font-semibold">Rapportini della giornata</p>
+              <p className="text-sm font-semibold">Rapportino della giornata</p>
+              <InfoHint title="Rapportino della giornata" side="bottom">
+                {orePerCantiere.length > 0 &&
+                <div className="space-y-1">
+                    {orePerCantiere.map((c) =>
+                  <p key={c.cantiere_id}>
+                        {c.cantiere_nome}: <span className="font-semibold text-foreground">{fmtOre(c.ore)}</span>
+                        {(c.ore_spostamento || 0) > 0 && <span className="text-orange-600"> + {fmtOre(c.ore_spostamento)} spost.</span>}
+                      </p>
+                  )}
+                  </div>
+                }
+                <p>Il rapportino esiste già e si aggiorna da solo con le ore di tutta la squadra.</p>
+              </InfoHint>
             </div>
-            {orePerCantiere.length > 0 &&
-            <div className="space-y-1.5">
-              {orePerCantiere.map((c) =>
-              <div key={c.cantiere_id} className="flex items-center justify-between text-xs">
-                  <span className="font-medium truncate flex-1">{c.cantiere_nome}</span>
-                  <span className="text-muted-foreground ml-2">
-                    {fmtOre(c.ore)}
-                    {(c.ore_spostamento || 0) > 0 && (
-                      <span className="text-orange-600"> + {fmtOre(c.ore_spostamento)} spost.</span>
-                    )}
-                  </span>
-                </div>
-              )}
-            </div>
-            }
-            <p className="text-[11px] text-muted-foreground">
-              Il rapportino di ogni cantiere esiste già e si aggiorna da solo con le ore di tutta la squadra.
-            </p>
             <Button onClick={() => navigate("/rapportini")} className="w-full gap-2">
               <FileText className="w-4 h-4" /> Vai al rapportino
             </Button>
@@ -753,7 +746,6 @@ export default function Timbratura() {
         raggio={confermaPosizione?.raggio}
         loading={!!loadingTipo}
         onConfermaCapannone={confermaCapannone}
-        onConfermaAltroLuogo={confermaAltroLuogo}
         onCambiaCantiere={() => { setConfermaPosizione(null); setPendingCantiereAction("ingresso"); }}
         onClose={() => setConfermaPosizione(null)}
       />
