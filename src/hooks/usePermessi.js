@@ -89,6 +89,11 @@ export function usePermessi() {
     // Il Check-in settimanale è visibile a tutti i ruoli: la compilazione
     // è aperta a tutti, le statistiche restano riservate (gate dedicato).
     if (key === "checkin") return true;
+    // Il Programma mostra solo le giornate già pubblicate: è un'informazione
+    // di servizio che ogni operatore deve poter consultare dal proprio
+    // telefono, quindi resta visibile a tutti i ruoli senza dipendere
+    // dalla matrice dei permessi.
+    if (key === "programma") return true;
     return !!effettivi[key];
   };
 
