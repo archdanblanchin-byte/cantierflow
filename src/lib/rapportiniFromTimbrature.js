@@ -397,7 +397,7 @@ export async function getRapportinoCantiereGiorno(cantiere_id, giorno) {
   if (!cantiere_id || !giorno) return null;
   const g = new Date(giorno);
   if (isNaN(g.getTime())) return null;
-  const list = await base44.entities.Rapportino.filter({ cantiere_id });
+  const list = await base44.entities.Rapportino.filter({ cantiere_id, eliminato: { $ne: true } });
   return list.find((r) => r.data && stessaGiornata(r.data, g)) || null;
 }
 
@@ -471,7 +471,7 @@ export async function syncRapportinoOreDaTimbratura({ cantiere_id, giorno }) {
   const calc = calcolaOrePerCantiere(timb).find((c) => c.cantiere_id === cantiere_id);
   const squadra = buildSquadraDaTimbrature(timb.filter((t) => t.cantiere_id === cantiere_id), [], calc ? [calc] : []);
 
-  const rapportini = await base44.entities.Rapportino.filter({ cantiere_id });
+  const rapportini = await base44.entities.Rapportino.filter({ cantiere_id, eliminato: { $ne: true } });
   const r = rapportini.find((rr) => rr.data && stessaGiornata(rr.data, g));
   if (!r) return null;
 

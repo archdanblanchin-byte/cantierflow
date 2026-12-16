@@ -93,7 +93,7 @@ export default function ReportDetail() {
   const spoTipo = classificazione?.spostamentoTipo;
 
   const handleDelete = async () => {
-    await spostaNelCestino(report, currentUser);
+    await spostaNelCestino(report);
     toast.success("Rapportino spostato nel cestino");
     navigate("/");
   };

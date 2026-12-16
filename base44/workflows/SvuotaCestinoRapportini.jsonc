@@ -1,0 +1,45 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "10 0 * * *",
+      "one_time_date": null,
+      "timezone": "Europe/Rome",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "svuota_cestino_rapportini",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "svuota_cestino": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "svuota_cestino_rapportini",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Cancella i rapportini scaduti",
+            "description": "Quelli eliminati nei giorni precedenti"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Ogni notte cancella definitivamente i rapportini nel cestino dal giorno prima",
+  "name": "Svuota il cestino dei rapportini"
+}

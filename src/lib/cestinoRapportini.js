@@ -8,19 +8,13 @@ export const giornoRoma = (istante = new Date()) =>
 // fino a fine giornata, così si possono recuperare.
 export const NASCOSTI = { eliminato: { $ne: true } };
 
-export const spostaNelCestino = (rapportino, utente) =>
-  base44.entities.Rapportino.update(rapportino.id, {
-    eliminato: true,
-    eliminato_il: new Date().toISOString(),
-    eliminato_da: utente?.email || '',
-  });
+// Passa dal server: un rapportino già inviato non è modificabile dal client,
+// ma autore e amministratore possono comunque spostarlo nel cestino.
+export const spostaNelCestino = (rapportino) =>
+  base44.functions.invoke('cestina_rapportino', { id: rapportino.id, azione: 'cestina' });
 
 export const ripristina = (rapportino) =>
-  base44.entities.Rapportino.update(rapportino.id, {
-    eliminato: false,
-    eliminato_il: null,
-    eliminato_da: null,
-  });
+  base44.functions.invoke('cestina_rapportino', { id: rapportino.id, azione: 'ripristina' });
 
 export const eliminaDefinitivamente = (rapportino) =>
   base44.entities.Rapportino.delete(rapportino.id);
@@ -36,7 +30,7 @@ export async function caricaCestino() {
   const oggi = giornoRoma();
   const scaduti = lista.filter((v) => !v.eliminato_il || giornoRoma(v.eliminato_il) !== oggi);
   if (scaduti.length) {
-    await Promise.all(scaduti.map((v) => base44.entities.Rapportino.delete(v.id)));
+    await Promise.allSettled(scaduti.map((v) => base44.entities.Rapportino.delete(v.id)));
   }
   return lista.filter((v) => !scaduti.includes(v));
 }
