@@ -40,7 +40,7 @@ export default function OreLavoratori() {
 
   const { data: rapportini = [] } = useQuery({
     queryKey: ["rapportini-all"],
-    queryFn: () => base44.entities.Rapportino.list("-data", 2000),
+    queryFn: () => base44.entities.Rapportino.filter({ eliminato: { $ne: true } }, "-data", 2000),
   });
 
   const { data: cantieri = [] } = useQuery({

@@ -17,7 +17,7 @@ export default function ArchivioCantiereDetail() {
 
   const { data: rapportini = [] } = useQuery({
     queryKey: ["rapportini_cantiere", id],
-    queryFn: () => base44.entities.Rapportino.filter({ cantiere_id: id }),
+    queryFn: () => base44.entities.Rapportino.filter({ cantiere_id: id, eliminato: { $ne: true } }),
     enabled: !!id,
   });
 

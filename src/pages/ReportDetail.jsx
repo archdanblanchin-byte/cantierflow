@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { usePermessi } from "@/hooks/usePermessi";
+import { spostaNelCestino, NASCOSTI } from "@/lib/cestinoRapportini";
 
 export default function ReportDetail() {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ export default function ReportDetail() {
 
   // Lista di tutti i rapportini visibili (più recenti in alto) per navigazione swipe
   useEffect(() => {
-    base44.entities.Rapportino.list("-data", 500).then((list) => {
+    base44.entities.Rapportino.filter(NASCOSTI, "-data", 500).then((list) => {
       const sorted = [...list].sort((a, b) => new Date(b.data) - new Date(a.data));
       setAllReports(sorted);
     }).catch(() => {});
@@ -92,8 +93,8 @@ export default function ReportDetail() {
   const spoTipo = classificazione?.spostamentoTipo;
 
   const handleDelete = async () => {
-    await base44.entities.Rapportino.delete(id);
-    toast.success("Rapportino eliminato");
+    await spostaNelCestino(report, currentUser);
+    toast.success("Rapportino spostato nel cestino");
     navigate("/");
   };
 
@@ -168,7 +169,7 @@ export default function ReportDetail() {
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>Elimina rapportino?</AlertDialogTitle>
-                    <AlertDialogDescription>Questa azione è irreversibile.</AlertDialogDescription>
+                    <AlertDialogDescription>Il rapportino andrà nel cestino: potrai recuperarlo entro oggi.</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Annulla</AlertDialogCancel>

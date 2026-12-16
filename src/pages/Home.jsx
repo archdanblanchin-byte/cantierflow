@@ -5,7 +5,8 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { Plus, FileText, UserCircle, Search } from "lucide-react";
+import { Plus, FileText, UserCircle, Search, Trash2 } from "lucide-react";
+import { NASCOSTI } from "@/lib/cestinoRapportini";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import ReportCard from "@/components/home/ReportCard";
@@ -73,7 +74,11 @@ function RapportiniList() {
   const { canCreate } = usePermessoRapportinoManuale();
   const { data: rapportini = [], isLoading } = useQuery({
     queryKey: ["rapportini"],
-    queryFn: () => base44.entities.Rapportino.list("-data", 50),
+    queryFn: () => base44.entities.Rapportino.filter(NASCOSTI, "-data", 50),
+  });
+  const { data: nelCestino = 0 } = useQuery({
+    queryKey: ["cestino-count"],
+    queryFn: () => base44.entities.Rapportino.count({ eliminato: true }),
   });
   // I rapportini dei cantieri chiusi restano visibili: rappresentano le ore
   // lavorate dei collaboratori e devono restare consultabili anche dopo la
@@ -116,14 +121,26 @@ function RapportiniList() {
                 </p>
               </div>
             </div>
-            {canCreate && (
-              <Link to="/nuovo">
-                <Button className="gap-2 shadow-lg shadow-primary/20">
-                  <Plus className="w-4 h-4" />
-                  Nuovo
-                </Button>
-              </Link>
-            )}
+            <div className="flex items-center gap-2">
+              {nelCestino > 0 && (
+                <Link to="/cestino-rapportini">
+                  <Button variant="outline" size="icon" className="relative" title="Cestino">
+                    <Trash2 className="w-4 h-4" />
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
+                      {nelCestino}
+                    </span>
+                  </Button>
+                </Link>
+              )}
+              {canCreate && (
+                <Link to="/nuovo">
+                  <Button className="gap-2 shadow-lg shadow-primary/20">
+                    <Plus className="w-4 h-4" />
+                    Nuovo
+                  </Button>
+                </Link>
+              )}
+            </div>
           </div>
           <div className="relative mt-3">
             <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />

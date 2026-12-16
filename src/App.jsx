@@ -47,6 +47,7 @@ import Compila from './pages/Compila';
 import Statistiche from './pages/Statistiche';
 import RisposteTeam from './pages/RisposteTeam';
 import RispostaPersona from './pages/RispostaPersona';
+import CestinoRapportini from './pages/CestinoRapportini';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -85,6 +86,7 @@ const AuthenticatedApp = () => {
       <Route path="/nuovo" element={<CreateReport />} />
       <Route path="/report/:id" element={<ReportDetail />} />
       <Route path="/modifica-report/:id" element={<EditReport />} />
+      <Route path="/cestino-rapportini" element={<CestinoRapportini />} />
 
       {/* Cantieri */}
       <Route path="/cantieri" element={<TabLayout />} />

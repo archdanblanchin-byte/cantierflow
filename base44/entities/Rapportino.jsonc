@@ -254,6 +254,20 @@
     "autore_invio_id": {
       "type": "string",
       "description": "ID del compilatore che ha inviato il rapportino"
+    },
+    "eliminato": {
+      "type": "boolean",
+      "default": false,
+      "description": "Rapportino spostato nel cestino: resta recuperabile fino a fine giornata, poi viene cancellato definitivamente"
+    },
+    "eliminato_il": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Istante in cui il rapportino \u00e8 stato spostato nel cestino"
+    },
+    "eliminato_da": {
+      "type": "string",
+      "description": "Email di chi ha spostato il rapportino nel cestino"
     }
   },
   "required": [

@@ -92,7 +92,7 @@ export default function Cantieri() {
 
   const { data: rapportini = [] } = useQuery({
     queryKey: ["rapportini"],
-    queryFn: () => base44.entities.Rapportino.list(),
+    queryFn: () => base44.entities.Rapportino.filter({ eliminato: { $ne: true } }),
   });
 
   const orePerCantiere = (cantiereId) => {

@@ -13,7 +13,7 @@ export default function CantierePdfGenerator({ cantiere, active, onComplete, onE
     (async () => {
       try {
         const [rapportini, foto, trasferteAll, timb] = await Promise.all([
-          base44.entities.Rapportino.filter({ cantiere_id: cantiere.id }),
+          base44.entities.Rapportino.filter({ cantiere_id: cantiere.id, eliminato: { $ne: true } }),
           base44.entities.Foto.filter({ cantiere_id: cantiere.id }),
           base44.entities.Trasferta.list(),
           base44.entities.Timbratura.filter({ cantiere_id: cantiere.id }),

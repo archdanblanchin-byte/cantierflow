@@ -17,7 +17,7 @@ export default async function(req) {
     }
 
     const rapportini = await base44.asServiceRole.entities.Rapportino.filter(
-      { cantiere_id },
+      { cantiere_id, eliminato: { $ne: true } },
       "-data",
       1000
     );
